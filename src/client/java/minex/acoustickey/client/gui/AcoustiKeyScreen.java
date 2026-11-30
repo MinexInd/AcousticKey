@@ -184,7 +184,7 @@ public class AcoustiKeyScreen extends Screen {
 		try {
 			Files.createDirectories(kbDir);
 			// Use Minecraft's own folder-opening mechanism so it opens in the file manager.
-			Util.getOperatingSystem().open(kbDir);
+			Util.getOperatingSystem().open(kbDir.toFile());
 		} catch (IOException e) {
 			MinecraftClient.getInstance().inGameHud.setOverlayMessage(
 				Text.literal("Could not open folder"), false

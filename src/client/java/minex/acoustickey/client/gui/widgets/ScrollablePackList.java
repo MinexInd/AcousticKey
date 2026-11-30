@@ -61,7 +61,7 @@ public class ScrollablePackList extends ClickableWidget {
 	}
 
 	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+	public boolean mouseScrolled(double mouseX, double mouseY, double verticalAmount) {
 		if (!isMouseOver(mouseX, mouseY)) {
 			return false;
 		}
@@ -88,7 +88,7 @@ public class ScrollablePackList extends ClickableWidget {
 	}
 
 	@Override
-	protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+	protected void renderButton(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
 		int x = getX();
 		int y = getY();
 		int w = getWidth();
