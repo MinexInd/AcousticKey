@@ -61,7 +61,7 @@ public class ScrollablePackList extends ClickableWidget {
 	}
 
 	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double verticalAmount) {
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
 		if (!isMouseOver(mouseX, mouseY)) {
 			return false;
 		}
