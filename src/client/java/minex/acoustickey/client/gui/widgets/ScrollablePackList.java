@@ -88,7 +88,7 @@ public class ScrollablePackList extends ClickableWidget {
 	}
 
 	@Override
-	protected void renderButton(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+	public void renderButton(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
 		int x = getX();
 		int y = getY();
 		int w = getWidth();
