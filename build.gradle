@@ -1,0 +1,108 @@
+plugins {
+	id 'dev.kikugie.loom-back-compat'
+	id 'maven-publish'
+}
+
+version = "${property('mod.version')}+${sc.current.version}"
+group = property('maven_group')
+
+base {
+	archivesName = property('archives_base_name')
+}
+
+def javaVersion = sc.current.parsed.matches('>=26.1') ? JavaVersion.VERSION_25 : JavaVersion.VERSION_21
+
+stonecutter {
+	replacements.regex(sc.current.parsed.matches('<26.1')) {
+		replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '\\bGuiGraphics\\b', 'GuiGraphicsExtractor'
+		replace '\\bKeyMappingHelper\\b', 'KeyBindingHelper', '\\bKeyBindingHelper\\b', 'KeyMappingHelper'
+		replace '\\bregisterKeyMapping\\b', 'registerKeyBinding', '\\bregisterKeyBinding\\b', 'registerKeyMapping'
+		replace 'client\\.keymapping\\.v1', 'client.keybinding.v1', 'client\\.keybinding\\.v1', 'client.keymapping.v1'
+		replace 'ctx\\.text\\(', 'ctx.drawString(', 'ctx\\.drawString\\(', 'ctx.text('
+		replace 'ctx\\.centeredText\\(', 'ctx.drawCenteredString(', 'ctx\\.drawCenteredString\\(', 'ctx.centeredText('
+	}
+	replacements.regex(sc.current.parsed.matches('<1.21.11')) {
+		replace '\\bIdentifier\\b', 'ResourceLocation', '\\bResourceLocation\\b', 'Identifier'
+	}
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"acoustickey" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${sc.current.version}"
+	loomx.applyMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${property('deps.fabric_loader')}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${property('deps.fabric_api')}"
+
+	// JOrbis for OGG Vorbis decoding
+	include(implementation("com.googlecode.soundlibs:jorbis:0.0.17-3"))
+}
+
+def modVersion = project.version
+def minecraftRange = property('deps.minecraft_range')
+def javaRequirement = property('deps.java')
+def loaderVersion = property('deps.fabric_loader')
+def mixinJava = sc.current.parsed.matches('>=26.1') ? 'JAVA_25' : 'JAVA_21'
+
+processResources {
+	inputs.property 'version', modVersion
+	inputs.property 'minecraft_range', minecraftRange
+	inputs.property 'java', javaRequirement
+	inputs.property 'loader', loaderVersion
+	inputs.property 'mixin_java', mixinJava
+
+	filesMatching('fabric.mod.json') {
+		expand 'version': modVersion,
+			'minecraft_range': minecraftRange,
+			'java': javaRequirement,
+			'loader': loaderVersion
+	}
+
+	filesMatching('*.mixins.json') {
+		expand 'mixin_java': mixinJava
+	}
+}
+
+tasks.named('processClientResources') {
+	inputs.property 'mixin_java', mixinJava
+	filesMatching('*.mixins.json') {
+		expand 'mixin_java': mixinJava
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = javaVersion.majorVersion as Integer
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = javaVersion
+	targetCompatibility = javaVersion
+}
+
+jar {
+	from('LICENSE') {
+		rename { "${it}_${property('archives_base_name')}" }
+	}
+}
+
+publishing {
+	publications {
+		create('mavenJava', MavenPublication) {
+			from components.java
+		}
+	}
+}

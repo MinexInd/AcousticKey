@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "minex.acoustickey.client.mixin",
+	"compatibilityLevel": "${mixin_java}",
+	"mixins": [
+      "KeyboardHandlerMixin",
+      "MouseHandlerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

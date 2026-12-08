@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "acoustickey",
+	"version": "${version}",
+	"name": "AcousticKey",
+		"description": "Mechanical keyboard and mouse sounds for Minecraft.",
+	"authors": [
+		"MinexInd"
+	],
+	"contact": {
+		"homepage": "https://github.com/MinexInd/AcousticKey",
+		"sources": "https://github.com/MinexInd/AcousticKey"
+	},
+	"license": "MIT",
+	"icon": "assets/acoustickey/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"minex.acoustickey.AcoustiKey"
+		],
+		"client": [
+			"minex.acoustickey.client.AcoustiKeyClient"
+		]
+	},
+	"mixins": [
+		"acoustickey.mixins.json",
+		{
+			"config": "acoustickey.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=${loader}",
+		"minecraft": "${minecraft_range}",
+		"java": ">=${java}",
+		"fabric-api": "*"
+	}
+}
