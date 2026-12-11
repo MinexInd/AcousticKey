@@ -30,7 +30,7 @@ public class SoundPackLoader {
 			.resolve("acoustickey/mousepacks");
 
 	private static final Set<String> DEFAULT_KEYBOARD_FOLDERS = Set.of(
-		"default-keyboard", "eg-oreo", "cherrymx-blue-pbt", "cherrymx-brown-pbt", "cherrymx-red-pbt", "default-mouse");
+		"default-keyboard", "default-mouse");
 	private static final Set<String> DEFAULT_MOUSE_FOLDERS = Set.of("default-mouse");
 
 	public static List<SoundPack> loadKeyboardPacks() {
@@ -51,7 +51,7 @@ public class SoundPackLoader {
 		List<SoundPack> packs = new ArrayList<>();
 		String[] defaultPacks = isMouse
 					? new String[]{"default-mouse"}
-					: new String[]{"default-keyboard", "eg-oreo", "cherrymx-blue-pbt", "cherrymx-brown-pbt", "cherrymx-red-pbt"};
+					: new String[]{"default-keyboard"};
 
 		for (String packName : defaultPacks) {
 			String resourcePath = "assets/acoustickey/soundpacks/" + packName + "/";

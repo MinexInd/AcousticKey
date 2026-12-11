@@ -85,20 +85,22 @@ Everything saves to `.minecraft/config/acoustickey.json` automatically:
 
 ### Included
 
-This mod ships with 4 packs from [Mechvibes](https://mechvibes.com/sound-packs/):
+This mod ships with CC0 (public domain) packs built from freely licensed recordings:
 
-- [Cherry MX Blue](https://mechvibes.com/sound-packs/sound-pack-1200000000004/) — clicky (`cherrymx-blue-pbt`)
-- [Cherry MX Brown](https://mechvibes.com/sound-packs/sound-pack-1200000000010/) — tactile (`cherrymx-brown-pbt`)
-- [Cherry MX Red](https://mechvibes.com/sound-packs/sound-pack-1200000000006/) — linear (`cherrymx-red-pbt`)
-- [EG Oreo](https://mechvibes.com/sound-packs/sound-pack-1200000000008/) — creamy (`eg-oreo`)
+- `default-keyboard` - single-key recordings of a Cherry KC 1000 by unicaegames
+- `default-mouse` - mouse click by LFA
 
-Plus `default-keyboard` / `default-mouse` built-in configs. If no pack is selected or a pack's files are missing, nothing plays — never an error sound.
+See [SOUND-CREDITS.md](SOUND-CREDITS.md) for the full source links and licenses. CC0 requires no attribution, but crediting the authors is the decent thing to do.
+
+If no pack is selected or a pack's files are missing, nothing plays - never an error sound.
 
 ### Add your own
 
 1. Press `K` → **Open Folder** (or open `.minecraft/config/acoustickey/soundpacks/`)
 2. Drop in a folder with a MechVibes++-style `config.json` plus its audio files
 3. Hit **Refresh** — it appears in the list
+
+You can also **drag & drop** a pack folder or `.zip` straight onto the game window while the settings screen is open — it installs into the right folder (keyboard or mouse, detected from the pack's keys) and the list refreshes itself.
 
 Want more? Browse and download packs at **https://mechvibes.com/sound-packs/**
 
@@ -162,7 +164,7 @@ Yes — `Esc → Options → Controls → AcousticKey`, click the entry, press t
 <details>
 <summary><b>No sound at all?</b></summary>
 
-Check `M` (mute) and both volume sliders first. Then check the pack: open its folder and confirm the audio files are `ogg`/`wav` — `m4a`/`mp3` are skipped. Try a bundled pack (`cherrymx-blue-pbt`) to isolate it.
+Check `M` (mute) and both volume sliders first. Then check the pack: open its folder and confirm the audio files are `ogg`/`wav` — `m4a`/`mp3` are skipped. Try the bundled `default-keyboard` pack to isolate it.
 
 </details>
 
@@ -179,6 +181,7 @@ Two causes: `Mouse: OFF` in the panel, or the selected mouse pack's files are mi
 
 - [MechVibes](https://github.com/hainguyents13/mechvibes/) — original sound pack project
 - [MechVibes++](https://github.com/PyroCalzone/MechVibesPlusPlus) — extended pack format and editor
+- Bundled CC0 sounds by unicaegames and LFA — see [SOUND-CREDITS.md](SOUND-CREDITS.md)
 - OpenAL + custom OGG decoder for playback
 
 License: **MIT** — see [LICENSE](LICENSE).

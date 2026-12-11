@@ -48,6 +48,8 @@ public class AcoustiKeyScreen extends Screen {
 
 	private int panelX;
 	private int panelW;
+	private String statusMessage = null;
+	private long statusUntil = 0;
 
 	public AcoustiKeyScreen(Screen parent) {
 		super(Component.literal("AcousticKey"));
@@ -146,6 +148,19 @@ public class AcoustiKeyScreen extends Screen {
 			.pos(panelX + panelW - PAD - footBtnW, footerY)
 			.size(footBtnW, 22)
 			.build());
+
+		PackDropHandler.attach();
+	}
+
+	public void onPacksDropped(int installed, int total) {
+		if (installed > 0) {
+			SoundPackManager.getInstance().reloadPacks();
+			this.refreshLists();
+			this.statusMessage = installed + "/" + total + " pack(s) installed";
+		} else {
+			this.statusMessage = "No valid soundpack found";
+		}
+		this.statusUntil = System.currentTimeMillis() + 4000;
 	}
 
 	private void refreshLists() {
@@ -270,6 +285,11 @@ public class AcoustiKeyScreen extends Screen {
 			? SoundPackManager.getInstance().getCurrentMousePack().getDisplayName() : "None";
 
 		ctx.fill(panelX + PAD, this.height - 18, panelX + panelW - PAD, this.height - 17, 0x33FFFFFF);
+		if (statusMessage != null && System.currentTimeMillis() < statusUntil) {
+			ctx.centeredText(this.font,
+				Component.literal("\u00A7e" + statusMessage),
+				panelX + panelW / 2, this.height - 28, 0xFFFFDD55);
+		}
 		ctx.centeredText(this.font,
 			Component.literal("\u00A77" + bindName(AcoustiKeyClient.getGuiKey(), "K") + " = GUI   \u00A78\u2502   \u00A77" + bindName(AcoustiKeyClient.getMuteKey(), "M") + " = Mute   \u00A78\u2502   \u00A7f" + kbName + " \u00A78\u2502 \u00A7f" + mName),
 			panelX + panelW / 2, this.height - 14, TEXT_DIM);
