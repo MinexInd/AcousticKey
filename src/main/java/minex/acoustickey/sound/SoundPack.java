@@ -17,6 +17,7 @@ public class SoundPack {
 	private final boolean compatibility;
 	private final Map<String, String> defines;
 	private final Map<String, int[]> spriteDefines;
+	private final Map<String, int[]> releaseDefines;
 	private final boolean isDefault;
 
 	public SoundPack(String packId, String displayName, String absolutePath,
@@ -30,11 +31,18 @@ public class SoundPack {
 		this.compatibility = compatibility;
 		this.defines = defines;
 		this.spriteDefines = new HashMap<>();
+		this.releaseDefines = new HashMap<>();
 		this.isDefault = packId.startsWith("default-");
 	}
 
 	public void setSpriteDefine(String keycode, int startMs, int durationMs) {
 		this.spriteDefines.put(keycode, new int[]{startMs, durationMs});
+	}
+
+	// Mechvibes V2 timing pairs of the form [press, release] carry a second
+	// segment that should play when the key comes up.
+	public void setReleaseSpriteDefine(String keycode, int startMs, int durationMs) {
+		this.releaseDefines.put(keycode, new int[]{startMs, durationMs});
 	}
 
 	public String getPackId() {
@@ -67,6 +75,10 @@ public class SoundPack {
 
 	public int[] getSprite(String keycode) {
 		return spriteDefines.get(keycode);
+	}
+
+	public int[] getReleaseSprite(String keycode) {
+		return releaseDefines.get(keycode);
 	}
 
 	public boolean isDefault() {

@@ -1,6 +1,8 @@
 package minex.acoustickey.sound;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import minex.acoustickey.AcoustiKey;
@@ -13,6 +15,7 @@ import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -56,7 +59,7 @@ public class SoundPackLoader {
 		for (String packName : defaultPacks) {
 			String resourcePath = "assets/acoustickey/soundpacks/" + packName + "/";
 			try {
-				SoundPack pack = loadDefaultPack(resourcePath, isMouse);
+				SoundPack pack = loadDefaultPack(resourcePath);
 				if (pack != null) {
 					packs.add(pack);
 				}
@@ -67,7 +70,7 @@ public class SoundPackLoader {
 		return packs;
 	}
 
-	private static SoundPack loadDefaultPack(String resourcePath, boolean isMouse) {
+	private static SoundPack loadDefaultPack(String resourcePath) {
 		String configPath = resourcePath + "config.json";
 		ClassLoader cl = AcoustiKey.class.getClassLoader();
 		InputStream configStream = cl.getResourceAsStream(configPath);
@@ -77,51 +80,9 @@ public class SoundPackLoader {
 
 		try (BufferedReader reader = new BufferedReader(new InputStreamReader(configStream))) {
 			JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
-
-			String name = getStringOrDefault(root, "name", "Default Pack");
-			String keyDefineType = getStringOrDefault(root, "key_define_type", "individual");
-			SoundPack.DefineType defineType = "single".equals(keyDefineType)
-						? SoundPack.DefineType.SINGLE
-						: SoundPack.DefineType.INDIVIDUAL;
-
-			boolean includesNumpad = getBooleanOrDefault(root, "includes_numpad", false);
-			boolean compatibility = getBooleanOrDefault(root, "compatibility", false);
-
-			JsonObject definesJson = root.getAsJsonObject("defines");
-			Map<String, String> defines = new java.util.HashMap<>();
-			if (definesJson != null) {
-				for (Map.Entry<String, com.google.gson.JsonElement> entry : definesJson.entrySet()) {
-					com.google.gson.JsonElement el = entry.getValue();
-					if (el.isJsonPrimitive()) {
-						defines.put(entry.getKey(), el.getAsString());
-					} else if (el.isJsonArray() && defineType == SoundPack.DefineType.SINGLE) {
-						com.google.gson.JsonArray arr = el.getAsJsonArray();
-						if (arr.size() == 2 && arr.get(0).isJsonPrimitive() && arr.get(1).isJsonPrimitive()) {
-							String soundFile = getStringOrDefault(root, "sound", "");
-							defines.put(entry.getKey(), soundFile);
-						}
-					}
-				}
-			}
-
 			String folderName = resourcePath.replaceAll("/+$", "").replaceAll(".*/", "").replaceFirst("^default-", "");
 			String packId = "default-" + folderName;
-
-			SoundPack pack = new SoundPack(packId, name, resourcePath, defineType, includesNumpad, compatibility, defines);
-
-			if (defineType == SoundPack.DefineType.SINGLE && definesJson != null) {
-				for (Map.Entry<String, com.google.gson.JsonElement> entry : definesJson.entrySet()) {
-					com.google.gson.JsonElement el = entry.getValue();
-					if (el.isJsonArray()) {
-						com.google.gson.JsonArray arr = el.getAsJsonArray();
-						if (arr.size() == 2) {
-							pack.setSpriteDefine(entry.getKey(), arr.get(0).getAsInt(), arr.get(1).getAsInt());
-						}
-					}
-				}
-			}
-
-			return pack;
+			return parseConfig(root, packId, "Default Pack", resourcePath);
 		} catch (Exception e) {
 			AcoustiKey.LOGGER.warn("Failed to parse default pack config: {}", resourcePath, e);
 			return null;
@@ -145,7 +106,7 @@ public class SoundPackLoader {
 						.filter(dir -> !skipFolders.contains(dir.getFileName().toString()))
 						.forEach(dir -> {
 				try {
-					SoundPack pack = loadPack(dir, isMouse);
+					SoundPack pack = loadPack(dir);
 					if (pack != null) {
 						packs.add(pack);
 					}
@@ -160,7 +121,7 @@ public class SoundPackLoader {
 		return packs;
 	}
 
-	private static SoundPack loadPack(Path dir, boolean isMouse) {
+	private static SoundPack loadPack(Path dir) {
 		Path configPath = dir.resolve("config.json");
 		if (!Files.exists(configPath)) {
 			return null;
@@ -169,57 +130,138 @@ public class SoundPackLoader {
 		try {
 			String json = Files.readString(configPath);
 			JsonObject root = JsonParser.parseString(json).getAsJsonObject();
-
-			String name = getStringOrDefault(root, "name", dir.getFileName().toString());
-			String keyDefineType = getStringOrDefault(root, "key_define_type", "individual");
-			SoundPack.DefineType defineType = "single".equals(keyDefineType)
-						? SoundPack.DefineType.SINGLE
-						: SoundPack.DefineType.INDIVIDUAL;
-
-			boolean includesNumpad = getBooleanOrDefault(root, "includes_numpad", false);
-			boolean compatibility = getBooleanOrDefault(root, "compatibility", false);
-
-			JsonObject definesJson = root.getAsJsonObject("defines");
-			Map<String, String> defines = new java.util.HashMap<>();
-			if (definesJson != null) {
-				for (Map.Entry<String, com.google.gson.JsonElement> entry : definesJson.entrySet()) {
-					com.google.gson.JsonElement el = entry.getValue();
-					if (el.isJsonPrimitive()) {
-						defines.put(entry.getKey(), el.getAsString());
-					} else if (el.isJsonArray() && defineType == SoundPack.DefineType.SINGLE) {
-						com.google.gson.JsonArray arr = el.getAsJsonArray();
-						if (arr.size() == 2 && arr.get(0).isJsonPrimitive() && arr.get(1).isJsonPrimitive()) {
-							int startMs = arr.get(0).getAsInt();
-							int durationMs = arr.get(1).getAsInt();
-							String soundFile = getStringOrDefault(root, "sound", "");
-							defines.put(entry.getKey(), soundFile);
-						}
-					}
-				}
-			}
-
 			String folderName = dir.getFileName().toString();
-			String packId = "custom-" + folderName;
-
-			SoundPack pack = new SoundPack(packId, name, dir.toString(), defineType, includesNumpad, compatibility, defines);
-
-			if (defineType == SoundPack.DefineType.SINGLE && definesJson != null) {
-				for (Map.Entry<String, com.google.gson.JsonElement> entry : definesJson.entrySet()) {
-					com.google.gson.JsonElement el = entry.getValue();
-					if (el.isJsonArray()) {
-						com.google.gson.JsonArray arr = el.getAsJsonArray();
-						if (arr.size() == 2) {
-							pack.setSpriteDefine(entry.getKey(), arr.get(0).getAsInt(), arr.get(1).getAsInt());
-						}
-					}
-				}
-			}
-
-			return pack;
+			return parseConfig(root, "custom-" + folderName, folderName, dir.toString());
 		} catch (Exception e) {
 			AcoustiKey.LOGGER.warn("Failed to parse config.json in {}", dir, e);
 			return null;
 		}
+	}
+
+	// Both the old Mechvibes format (defines/sound/key_define_type) and the V2
+	// format (definitions/audio_file/definition_method) end up as one SoundPack.
+	private static SoundPack parseConfig(JsonObject root, String packId, String fallbackName, String absolutePath) {
+		String name = getStringOrDefault(root, "name", fallbackName);
+		boolean includesNumpad = getBooleanOrDefault(root, "includes_numpad", false);
+		boolean compatibility = getBooleanOrDefault(root, "compatibility", false);
+
+		JsonObject definitions = null;
+		if (root.has("definitions") && root.get("definitions").isJsonObject()) {
+			definitions = root.getAsJsonObject("definitions");
+		} else if (root.has("defs") && root.get("defs").isJsonObject()) {
+			definitions = root.getAsJsonObject("defs");
+		}
+		if (definitions != null) {
+			return parseV2(root, definitions, packId, name, absolutePath, includesNumpad, compatibility);
+		}
+
+		String keyDefineType = getStringOrDefault(root, "key_define_type", "individual");
+		SoundPack.DefineType defineType = "single".equals(keyDefineType)
+					? SoundPack.DefineType.SINGLE
+					: SoundPack.DefineType.INDIVIDUAL;
+
+		JsonObject definesJson = root.getAsJsonObject("defines");
+		Map<String, String> defines = new HashMap<>();
+		if (definesJson != null) {
+			for (Map.Entry<String, JsonElement> entry : definesJson.entrySet()) {
+				JsonElement el = entry.getValue();
+				if (el.isJsonPrimitive()) {
+					defines.put(entry.getKey(), el.getAsString());
+				} else if (el.isJsonArray() && defineType == SoundPack.DefineType.SINGLE) {
+					JsonArray arr = el.getAsJsonArray();
+					if (arr.size() == 2 && arr.get(0).isJsonPrimitive() && arr.get(1).isJsonPrimitive()) {
+						defines.put(entry.getKey(), getStringOrDefault(root, "sound", ""));
+					}
+				}
+			}
+		}
+
+		SoundPack pack = new SoundPack(packId, name, absolutePath, defineType, includesNumpad, compatibility, defines);
+
+		if (defineType == SoundPack.DefineType.SINGLE && definesJson != null) {
+			for (Map.Entry<String, JsonElement> entry : definesJson.entrySet()) {
+				JsonElement el = entry.getValue();
+				if (el.isJsonArray()) {
+					JsonArray arr = el.getAsJsonArray();
+					if (arr.size() == 2) {
+						pack.setSpriteDefine(entry.getKey(), arr.get(0).getAsInt(), arr.get(1).getAsInt());
+					}
+				}
+			}
+		}
+
+		return pack;
+	}
+
+	private static SoundPack parseV2(JsonObject root, JsonObject definitions, String packId, String name,
+				String absolutePath, boolean includesNumpad, boolean compatibility) {
+		String method = getStringOrDefault(root, "definition_method", "single");
+		String mainFile = getStringOrDefault(root, "audio_file", "");
+		SoundPack.DefineType defineType = "multi".equals(method)
+					? SoundPack.DefineType.INDIVIDUAL
+					: SoundPack.DefineType.SINGLE;
+
+		Map<String, String> defines = new HashMap<>();
+		Map<String, int[]> press = new HashMap<>();
+		Map<String, int[]> release = new HashMap<>();
+
+		for (Map.Entry<String, JsonElement> entry : definitions.entrySet()) {
+			String key = KeycodeMapper.jsFromW3c(entry.getKey());
+			if (key == null || !entry.getValue().isJsonObject()) {
+				continue;
+			}
+			JsonObject def = entry.getValue().getAsJsonObject();
+			String file = getStringOrDefault(def, "audio_file", mainFile);
+			if (file.isEmpty()) {
+				continue;
+			}
+			defines.put(key, file);
+
+			JsonElement timingEl = def.get("timing");
+			if (timingEl == null || !timingEl.isJsonArray()) {
+				continue;
+			}
+			JsonArray timing = timingEl.getAsJsonArray();
+			// One segment = press. Two = press + release. More play nothing (V2 spec).
+			if (timing.size() == 1) {
+				int[] pressSlice = slice(timing.get(0));
+				if (pressSlice != null) {
+					press.put(key, pressSlice);
+				}
+			} else if (timing.size() == 2) {
+				int[] pressSlice = slice(timing.get(0));
+				int[] releaseSlice = slice(timing.get(1));
+				if (pressSlice != null) {
+					press.put(key, pressSlice);
+				}
+				if (releaseSlice != null) {
+					release.put(key, releaseSlice);
+				}
+			}
+		}
+
+		SoundPack pack = new SoundPack(packId, name, absolutePath, defineType, includesNumpad, compatibility, defines);
+		for (Map.Entry<String, int[]> entry : press.entrySet()) {
+			pack.setSpriteDefine(entry.getKey(), entry.getValue()[0], entry.getValue()[1]);
+		}
+		for (Map.Entry<String, int[]> entry : release.entrySet()) {
+			pack.setReleaseSpriteDefine(entry.getKey(), entry.getValue()[0], entry.getValue()[1]);
+		}
+		return pack;
+	}
+
+	// [start_ms, end_ms] -> [start_ms, duration_ms], the form the player slices with.
+	private static int[] slice(JsonElement element) {
+		if (!element.isJsonArray()) {
+			return null;
+		}
+		JsonArray pair = element.getAsJsonArray();
+		if (pair.size() != 2 || !pair.get(0).isJsonPrimitive() || !pair.get(1).isJsonPrimitive()) {
+			return null;
+		}
+		int start = pair.get(0).getAsInt();
+		int end = pair.get(1).getAsInt();
+		return new int[]{start, Math.max(0, end - start)};
 	}
 
 	private static String getStringOrDefault(JsonObject obj, String key, String defaultValue) {

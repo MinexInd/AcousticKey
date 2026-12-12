@@ -85,7 +85,7 @@ public class SoundPackManager {
 			soundKey = keys.get((int) (Math.random() * keys.size()));
 		}
 
-		playKeyboardSound(soundKey, config.keyboardVolume);
+		playKeyboardSound(soundKey, config.keyboardVolume, false);
 	}
 
 	public void playKeyUp(int keyCode) {
@@ -94,22 +94,23 @@ public class SoundPackManager {
 		}
 
 		String soundKey = String.valueOf(KeycodeMapper.glfwToJs(keyCode));
-		playKeyboardSound(soundKey, config.keyboardVolume);
+		playKeyboardSound(soundKey, config.keyboardVolume, true);
 	}
 
-	private void playKeyboardSound(String soundKey, int volume) {
+	private void playKeyboardSound(String soundKey, int volume, boolean release) {
 		String soundPath = currentKeyboardPack.getSoundPath(soundKey);
 		if (soundPath == null) {
 			return;
 		}
 
 		float vol = volume / 100.0f;
-		if (currentKeyboardPack.getDefineType() == SoundPack.DefineType.SINGLE) {
-			int[] sprite = currentKeyboardPack.getSprite(soundKey);
-			if (sprite != null) {
-				OpenALSoundPlayer.playSound(soundPath, vol, sprite);
-				return;
-			}
+		int[] sprite = release ? currentKeyboardPack.getReleaseSprite(soundKey) : null;
+		if (sprite == null) {
+			sprite = currentKeyboardPack.getSprite(soundKey);
+		}
+		if (sprite != null) {
+			OpenALSoundPlayer.playSound(soundPath, vol, sprite);
+			return;
 		}
 		OpenALSoundPlayer.playSound(soundPath, vol);
 	}
@@ -118,40 +119,45 @@ public class SoundPackManager {
 		if (config.muted || !config.mouseSoundsEnabled || currentMousePack == null) {
 			return;
 		}
-		playMouseSound(mouseKeyCandidates(button, false), config.mouseVolume);
+		playMouseSound(mouseKeyCandidates(button, false), config.mouseVolume, false);
 	}
 
 	public void playMouseUp(int button) {
 		if (config.muted || !config.mouseSoundsEnabled || currentMousePack == null) {
 			return;
 		}
-		playMouseSound(mouseKeyCandidates(button, true), config.mouseVolume);
+		playMouseSound(mouseKeyCandidates(button, true), config.mouseVolume, true);
 	}
 
 	// Maps a raw Minecraft mouse button to the sound pack keys. MechVibes++ packs
 	// use 1=left/2=right/3=middle and a leading "0" for the release (e.g. "01").
-	// Falls back to the raw button code for legacy packs that use "0"/"1"/"2".
+	// Falls back to the raw button code for legacy packs that use "0"/"1"/"2",
+	// then to the press key so V2 packs can play their release segment.
 	private java.util.List<String> mouseKeyCandidates(int button, boolean release) {
 		int mechVibesCode = button + 1;
 		java.util.List<String> candidates = new java.util.ArrayList<>();
 		candidates.add(release ? "0" + mechVibesCode : String.valueOf(mechVibesCode));
 		candidates.add(String.valueOf(button));
+		if (release) {
+			candidates.add(String.valueOf(mechVibesCode));
+		}
 		return candidates;
 	}
 
-	private void playMouseSound(java.util.List<String> soundKeys, int volume) {
+	private void playMouseSound(java.util.List<String> soundKeys, int volume, boolean release) {
 		for (String soundKey : soundKeys) {
 			String soundPath = currentMousePack.getSoundPath(soundKey);
 			if (soundPath == null) {
 				continue;
 			}
 			float vol = volume / 100.0f;
-			if (currentMousePack.getDefineType() == SoundPack.DefineType.SINGLE) {
-				int[] sprite = currentMousePack.getSprite(soundKey);
-				if (sprite != null) {
-					OpenALSoundPlayer.playSound(soundPath, vol, sprite);
-					return;
-				}
+			int[] sprite = release ? currentMousePack.getReleaseSprite(soundKey) : null;
+			if (sprite == null) {
+				sprite = currentMousePack.getSprite(soundKey);
+			}
+			if (sprite != null) {
+				OpenALSoundPlayer.playSound(soundPath, vol, sprite);
+				return;
 			}
 			OpenALSoundPlayer.playSound(soundPath, vol);
 			return;

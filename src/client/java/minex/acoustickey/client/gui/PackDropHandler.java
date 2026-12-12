@@ -158,11 +158,21 @@ public final class PackDropHandler {
 		return null;
 	}
 
-	// Mouse packs define only mouse button keys ("1", "2", ..., "01" for release).
+	// Mouse packs define only mouse keys: V1 numeric codes ("1", ..., "01" for
+	// release) or V2 W3C names (MouseLeft, Button4, WheelUp, ...).
 	private static boolean looksLikeMousePack(Path folder) {
 		JsonObject root = readConfig(folder);
 		if (root == null) {
 			return false;
+		}
+		if (root.has("soundpack_type") && root.get("soundpack_type").isJsonPrimitive()) {
+			String type = root.get("soundpack_type").getAsString();
+			if (type.equalsIgnoreCase("Mouse")) {
+				return true;
+			}
+			if (type.equalsIgnoreCase("Keyboard")) {
+				return false;
+			}
 		}
 		JsonObject defines = null;
 		if (root.has("defines") && root.get("defines").isJsonObject()) {
@@ -174,7 +184,11 @@ public final class PackDropHandler {
 			return false;
 		}
 		for (String key : defines.keySet()) {
-			if (!key.matches("0?[1-9]")) {
+			boolean mouseKey = key.matches("0?[1-9]")
+						|| key.startsWith("Mouse")
+						|| key.startsWith("Button")
+						|| key.startsWith("Wheel");
+			if (!mouseKey) {
 				return false;
 			}
 		}

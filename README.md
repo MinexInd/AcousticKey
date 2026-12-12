@@ -97,7 +97,7 @@ If no pack is selected or a pack's files are missing, nothing plays - never an e
 ### Add your own
 
 1. Press `K` → **Open Folder** (or open `.minecraft/config/acoustickey/soundpacks/`)
-2. Drop in a folder with a MechVibes++-style `config.json` plus its audio files
+2. Drop in a folder with a MechVibes-style `config.json` plus its audio files - both the classic V1 format and the V2 format (`definitions` + `timing`) are supported
 3. Hit **Refresh** — it appears in the list
 
 You can also **drag & drop** a pack folder or `.zip` straight onto the game window while the settings screen is open — it installs into the right folder (keyboard or mouse, detected from the pack's keys) and the list refreshes itself.
