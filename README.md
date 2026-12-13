@@ -104,7 +104,7 @@ You can also **drag & drop** a pack folder or `.zip` straight onto the game wind
 
 Want more? Browse and download packs at **https://mechvibes.com/sound-packs/**
 
-> **Format matters:** only `ogg` and `wav` play. `m4a`/`mp3` files are skipped silently. Convert with Audacity (`Export → Ogg`) or ffmpeg:
+> **Format matters:** `ogg`, `wav`, `aiff`, `au`, `mp3` and `flac` play. Anything else (e.g. `m4a`) is skipped silently. Convert with Audacity (`Export → Ogg`) or ffmpeg:
 > ```
 > ffmpeg -i sound.m4a -c:a libvorbis sound.ogg
 > ```
@@ -164,7 +164,7 @@ Yes — `Esc → Options → Controls → AcousticKey`, click the entry, press t
 <details>
 <summary><b>No sound at all?</b></summary>
 
-Check `M` (mute) and both volume sliders first. Then check the pack: open its folder and confirm the audio files are `ogg`/`wav` — `m4a`/`mp3` are skipped. Try the bundled `default-keyboard` pack to isolate it.
+Check `M` (mute) and both volume sliders first. Then check the pack: open its folder and confirm the audio files are a supported format (`ogg`, `wav`, `aiff`, `au`, `mp3`, `flac`). Try the bundled `default-keyboard` pack to isolate it.
 
 </details>
 

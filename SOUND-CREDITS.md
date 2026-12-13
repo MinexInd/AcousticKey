@@ -29,3 +29,15 @@ These packs replaced earlier bundled Mechvibes recordings (Cherry MX Blue/Brown/
 Red, EG Oreo) whose licenses did not permit redistribution. Mechvibes-format
 sound packs you add yourself are unaffected - AcousticKey still loads them from
 the soundpacks folder.
+
+## Decoder libraries
+
+Bundled (nested jars) for MP3/FLAC playback, all LGPL like the existing JOrbis:
+
+- JOrbis (OGG Vorbis) - `com.googlecode.soundlibs:jorbis`
+- MP3SPI + JLayer + Tritonus Share (MP3) - `com.googlecode.soundlibs:mp3spi`,
+  `com.googlecode.soundlibs:jlayer`, `com.googlecode.soundlibs:tritonus-share`
+- jFLAC (FLAC) - `org.jflac:jflac-codec`
+
+Each library's license text ships with its jar and can be found at the
+coordinates above on Maven Central.

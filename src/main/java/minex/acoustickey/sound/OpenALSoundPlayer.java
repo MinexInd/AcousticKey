@@ -222,6 +222,18 @@ public class OpenALSoundPlayer {
 				} else {
 					AudioInputStream audioStream = AudioSystem.getAudioInputStream(new ByteArrayInputStream(rawData));
 					AudioFormat format = audioStream.getFormat();
+					// MP3/FLAC arrive encoded - convert them to PCM before playback.
+					if (format.getEncoding() != AudioFormat.Encoding.PCM_SIGNED
+								&& format.getEncoding() != AudioFormat.Encoding.PCM_UNSIGNED) {
+						AudioFormat[] targets = AudioSystem.getTargetFormats(AudioFormat.Encoding.PCM_SIGNED, format);
+						AudioFormat pcm = targets.length > 0 ? targets[0]
+									: new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, format.getSampleRate(), 16,
+											format.getChannels(), format.getChannels() * 2, format.getSampleRate(), false);
+						AudioInputStream converted = AudioSystem.getAudioInputStream(pcm, audioStream);
+						audioStream.close();
+						audioStream = converted;
+						format = converted.getFormat();
+					}
 					formatCache.put(filePath, format);
 					byte[] decoded = audioStream.readAllBytes();
 					audioStream.close();

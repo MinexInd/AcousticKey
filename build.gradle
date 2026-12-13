@@ -49,6 +49,12 @@ dependencies {
 
 	// JOrbis for OGG Vorbis decoding
 	include(implementation("com.googlecode.soundlibs:jorbis:0.0.17-3"))
+	// MP3 (JLayer + Tritonus) and FLAC (jFLAC) via JavaSound SPI providers.
+	// LGPL like JOrbis - see SOUND-CREDITS.md.
+	include(implementation("com.googlecode.soundlibs:mp3spi:1.9.5.4"))
+	include(implementation("com.googlecode.soundlibs:jlayer:1.0.1.4"))
+	include(implementation("com.googlecode.soundlibs:tritonus-share:0.3.7.4"))
+	include(implementation("org.jflac:jflac-codec:1.5.2"))
 }
 
 def modVersion = project.version
