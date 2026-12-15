@@ -20,9 +20,9 @@ public class MouseHandlerMixin {
 
 		SoundPackManager manager = SoundPackManager.getInstance();
 		if (action == 1) {
-			manager.playMouseDown(input.button());
+			manager.playMouseDown(normalizeButton(input.button()));
 		} else if (action == 0) {
-			manager.playMouseUp(input.button());
+			manager.playMouseUp(normalizeButton(input.button()));
 		}
 	}
 	//?} else {
@@ -38,6 +38,25 @@ public class MouseHandlerMixin {
 		} else if (action == 0) {
 			manager.playMouseUp(button);
 		}
+	}
+	*///?}
+
+	// SDL numbers the mouse buttons 1-based (left=1, middle=2, right=3), while
+	// soundpack keys follow the old GLFW numbering (left=0, right=1, middle=2).
+	//? if >=26.3 {
+	private static int normalizeButton(int sdl) {
+		return switch (sdl) {
+			case 1 -> 0;
+			case 3 -> 1;
+			case 2 -> 2;
+			case 4 -> 3;
+			case 5 -> 4;
+			default -> sdl;
+		};
+	}
+	//?} else {
+	/*private static int normalizeButton(int button) {
+		return button;
 	}
 	*///?}
 }

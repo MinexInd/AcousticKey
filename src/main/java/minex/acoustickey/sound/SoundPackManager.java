@@ -79,7 +79,7 @@ public class SoundPackManager {
 			return;
 		}
 
-		String soundKey = String.valueOf(KeycodeMapper.glfwToJs(keyCode));
+		String soundKey = String.valueOf(KeycodeMapper.toJs(keyCode));
 		if (config.randomSoundsEnabled && !currentKeyboardPack.getDefines().isEmpty()) {
 			List<String> keys = new ArrayList<>(currentKeyboardPack.getDefines().keySet());
 			soundKey = keys.get((int) (Math.random() * keys.size()));
@@ -93,11 +93,17 @@ public class SoundPackManager {
 			return;
 		}
 
-		String soundKey = String.valueOf(KeycodeMapper.glfwToJs(keyCode));
+		String soundKey = String.valueOf(KeycodeMapper.toJs(keyCode));
 		playKeyboardSound(soundKey, config.keyboardVolume, true);
 	}
 
 	private void playKeyboardSound(String soundKey, int volume, boolean release) {
+		net.minecraft.sounds.SoundEvent event = currentKeyboardPack.getSoundEvent(soundKey);
+		if (event != null) {
+			VanillaSoundPlayer.play(event, volume / 100.0f);
+			return;
+		}
+
 		String soundPath = currentKeyboardPack.getSoundPath(soundKey);
 		if (soundPath == null) {
 			return;
@@ -146,6 +152,11 @@ public class SoundPackManager {
 
 	private void playMouseSound(java.util.List<String> soundKeys, int volume, boolean release) {
 		for (String soundKey : soundKeys) {
+			net.minecraft.sounds.SoundEvent event = currentMousePack.getSoundEvent(soundKey);
+			if (event != null) {
+				VanillaSoundPlayer.play(event, volume / 100.0f);
+				return;
+			}
 			String soundPath = currentMousePack.getSoundPath(soundKey);
 			if (soundPath == null) {
 				continue;

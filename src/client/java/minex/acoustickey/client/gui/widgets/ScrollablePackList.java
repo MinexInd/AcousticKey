@@ -74,16 +74,26 @@ public class ScrollablePackList extends AbstractWidget {
 
 	//? if >=1.21.9 {
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-		return selectAt(click.x(), click.y(), click.button());
+		return selectAt(click.x(), click.y(), isLeft(click));
 	}
 	//?} else {
 	/*public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		return selectAt(mouseX, mouseY, button);
+		return selectAt(mouseX, mouseY, button == 0);
 	}
 	*///?}
 
-	private boolean selectAt(double mouseX, double mouseY, int button) {
-		if (!isMouseOver(mouseX, mouseY) || button != 0) {
+	//? if >=26.3 {
+	private static boolean isLeft(MouseButtonEvent click) {
+		return click.buttonInfo().button() == 1;
+	}
+	//?} elif >=1.21.9 {
+	/*private static boolean isLeft(MouseButtonEvent click) {
+		return click.button() == 0;
+	}
+	*///?}
+
+	private boolean selectAt(double mouseX, double mouseY, boolean leftClick) {
+		if (!isMouseOver(mouseX, mouseY) || !leftClick) {
 			return false;
 		}
 		int innerY = (int) mouseY - getY() + scrollOffset;
@@ -164,8 +174,15 @@ public class ScrollablePackList extends AbstractWidget {
 		}
 
 		String name = pack.getDisplayName();
-		String typeTag = pack.getDefineType() == SoundPack.DefineType.SINGLE ? "sprite" : "files";
-		int defineCount = pack.getDefines() != null ? pack.getDefines().size() : 0;
+		String typeTag;
+		int defineCount;
+		if (pack.isVanilla()) {
+			typeTag = "vanilla";
+			defineCount = pack.getSoundEventCount();
+		} else {
+			typeTag = pack.getDefineType() == SoundPack.DefineType.SINGLE ? "sprite" : "files";
+			defineCount = pack.getDefines() != null ? pack.getDefines().size() : 0;
+		}
 
 		int nameColor = selected ? TEXT_SEL : (hovered ? 0xFFFFFFFF : TEXT_MAIN);
 		int dimColor = selected ? 0xCCFFE899 : TEXT_DIM;

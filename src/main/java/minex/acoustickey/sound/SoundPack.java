@@ -18,6 +18,7 @@ public class SoundPack {
 	private final Map<String, String> defines;
 	private final Map<String, int[]> spriteDefines;
 	private final Map<String, int[]> releaseDefines;
+	private final Map<String, net.minecraft.sounds.SoundEvent> soundEvents;
 	private final boolean isDefault;
 
 	public SoundPack(String packId, String displayName, String absolutePath,
@@ -32,7 +33,25 @@ public class SoundPack {
 		this.defines = defines;
 		this.spriteDefines = new HashMap<>();
 		this.releaseDefines = new HashMap<>();
+		this.soundEvents = new HashMap<>();
 		this.isDefault = packId.startsWith("default-");
+	}
+
+	// Vanilla packs reference game sound events instead of audio files.
+	public void setSoundEvent(String keycode, net.minecraft.sounds.SoundEvent event) {
+		this.soundEvents.put(keycode, event);
+	}
+
+	public net.minecraft.sounds.SoundEvent getSoundEvent(String keycode) {
+		return soundEvents.get(keycode);
+	}
+
+	public boolean isVanilla() {
+		return !soundEvents.isEmpty();
+	}
+
+	public int getSoundEventCount() {
+		return soundEvents.size();
 	}
 
 	public void setSpriteDefine(String keycode, int startMs, int durationMs) {

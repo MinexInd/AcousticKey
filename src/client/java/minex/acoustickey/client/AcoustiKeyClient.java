@@ -4,11 +4,16 @@ import minex.acoustickey.AcoustiKey;
 import minex.acoustickey.client.gui.AcoustiKeyScreen;
 import minex.acoustickey.config.AcoustiKeyConfig;
 import minex.acoustickey.sound.SoundPackManager;
+import minex.acoustickey.sound.VanillaSoundPlayer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import com.mojang.blaze3d.platform.InputConstants;
+//? if >=26.4
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 
 public class AcoustiKeyClient implements ClientModInitializer {
@@ -28,6 +33,13 @@ public class AcoustiKeyClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		AcoustiKeyConfig config = AcoustiKeyConfig.load();
 		SoundPackManager.getInstance().init(config);
+
+		VanillaSoundPlayer.setPlayback((event, volume) -> {
+			//? if >=26.4
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(event), 1.0f, volume));
+			//? else
+			//Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, 1.0f, volume));
+		});
 
 		guiKey = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.acoustickey.gui",

@@ -40,6 +40,7 @@ public class SoundPackLoader {
 		List<SoundPack> packs = new ArrayList<>();
 		packs.addAll(loadDefaultPacks(false));
 		packs.addAll(loadPacks(CUSTOM_PACKS_DIR, DEFAULT_KEYBOARD_FOLDERS, false));
+		packs.addAll(VanillaSoundPacks.keyboard());
 		return packs;
 	}
 
@@ -47,6 +48,7 @@ public class SoundPackLoader {
 		List<SoundPack> packs = new ArrayList<>();
 		packs.addAll(loadDefaultPacks(true));
 		packs.addAll(loadPacks(MOUSE_CUSTOM_PACKS_DIR, DEFAULT_MOUSE_FOLDERS, true));
+		packs.addAll(VanillaSoundPacks.mouse());
 		return packs;
 	}
 
