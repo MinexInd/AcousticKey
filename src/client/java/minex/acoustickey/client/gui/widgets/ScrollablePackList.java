@@ -174,15 +174,8 @@ public class ScrollablePackList extends AbstractWidget {
 		}
 
 		String name = pack.getDisplayName();
-		String typeTag;
-		int defineCount;
-		if (pack.isVanilla()) {
-			typeTag = "vanilla";
-			defineCount = pack.getSoundEventCount();
-		} else {
-			typeTag = pack.getDefineType() == SoundPack.DefineType.SINGLE ? "sprite" : "files";
-			defineCount = pack.getDefines() != null ? pack.getDefines().size() : 0;
-		}
+		String typeTag = pack.getDefineType() == SoundPack.DefineType.SINGLE ? "sprite" : "files";
+		int defineCount = pack.getDefines() != null ? pack.getDefines().size() : 0;
 
 		int nameColor = selected ? TEXT_SEL : (hovered ? 0xFFFFFFFF : TEXT_MAIN);
 		int dimColor = selected ? 0xCCFFE899 : TEXT_DIM;

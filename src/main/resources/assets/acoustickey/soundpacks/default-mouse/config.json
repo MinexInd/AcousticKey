@@ -1,10 +1,65 @@
 {
-  "name": "Default Mouse (CC0)",
-  "includes_numpad": false,
-  "key_define_type": "individual",
-  "defines": {
-    "1": "left.ogg",
-    "2": "right.ogg",
-    "3": "middle.ogg"
-  }
+  "config_version": "2",
+  "name": "Logitech G Pro",
+  "author": "Nqdv",
+  "description": "A Logitech G Pro Replica.",
+  "tags": [
+    "asmr"
+  ],
+  "definition_method": "multi",
+  "audio_file": "2026-11-07-18-19-58.ogg",
+  "soundpack_type": "Mouse",
+  "options": {
+    "recommended_volume": 1,
+    "random_pitch": false
+  },
+  "definitions": {
+    "MouseLeft": {
+      "audio_file": "2026-11-07-18-19-58.ogg",
+      "timing": [
+        [
+          0,
+          233.1972789115646
+        ]
+      ]
+    },
+    "MouseRight": {
+      "audio_file": "2026-11-07-18-19-58.ogg",
+      "timing": [
+        [
+          233.1972789115646,
+          465.8956916099773
+        ]
+      ]
+    },
+    "Mouse5": {
+      "audio_file": "2026-11-07-18-19-58.ogg",
+      "timing": [
+        [
+          465.8956916099773,
+          620.2947845804988
+        ]
+      ]
+    },
+    "Mouse4": {
+      "audio_file": "2026-11-07-18-19-58.ogg",
+      "timing": [
+        [
+          465.8956916099773,
+          620.2947845804988
+        ]
+      ]
+    },
+    "MouseMiddle": {
+      "audio_file": "2026-11-07-18-24-09.ogg",
+      "timing": [
+        [
+          0,
+          181.04308390022675
+        ]
+      ]
+    }
+  },
+  "id": "mv-993764d7fcde46128cfb44e87beead20",
+  "version": "2"
 }

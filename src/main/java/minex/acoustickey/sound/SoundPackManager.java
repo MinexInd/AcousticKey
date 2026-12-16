@@ -98,12 +98,6 @@ public class SoundPackManager {
 	}
 
 	private void playKeyboardSound(String soundKey, int volume, boolean release) {
-		net.minecraft.sounds.SoundEvent event = currentKeyboardPack.getSoundEvent(soundKey);
-		if (event != null) {
-			VanillaSoundPlayer.play(event, volume / 100.0f);
-			return;
-		}
-
 		String soundPath = currentKeyboardPack.getSoundPath(soundKey);
 		if (soundPath == null) {
 			return;
@@ -152,11 +146,6 @@ public class SoundPackManager {
 
 	private void playMouseSound(java.util.List<String> soundKeys, int volume, boolean release) {
 		for (String soundKey : soundKeys) {
-			net.minecraft.sounds.SoundEvent event = currentMousePack.getSoundEvent(soundKey);
-			if (event != null) {
-				VanillaSoundPlayer.play(event, volume / 100.0f);
-				return;
-			}
 			String soundPath = currentMousePack.getSoundPath(soundKey);
 			if (soundPath == null) {
 				continue;

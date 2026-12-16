@@ -85,12 +85,12 @@ Everything saves to `.minecraft/config/acoustickey.json` automatically:
 
 ### Included
 
-This mod ships with CC0 (public domain) packs built from freely licensed recordings:
+This mod ships with CC0 (public domain) packs from the Mechvibes sound pack library:
 
-- `default-keyboard` - single-key recordings of a Cherry KC 1000 by unicaegames
-- `default-mouse` - mouse click by LFA
+- `default-keyboard` - Aula F65 with Greywood v3 switches, by boran
+- `default-mouse` - Logitech G Pro, by Nqdv
 
-See [SOUND-CREDITS.md](SOUND-CREDITS.md) for the full source links and licenses. CC0 requires no attribution, but crediting the authors is the decent thing to do.
+See [SOUND-CREDITS.md](SOUND-CREDITS.md) for the full source details and licenses. CC0 requires no attribution, but crediting the authors is the decent thing to do.
 
 If no pack is selected or a pack's files are missing, nothing plays - never an error sound.
 
