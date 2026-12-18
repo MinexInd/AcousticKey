@@ -151,7 +151,7 @@ public final class PackDropHandler {
 		try (Stream<Path> children = Files.list(dir)) {
 			List<Path> dirs = children.filter(Files::isDirectory).toList();
 			if (dirs.size() == 1) {
-				return findPackRoot(dirs.getFirst(), depth - 1);
+				return findPackRoot(dirs.get(0), depth - 1);
 			}
 		} catch (IOException ignored) {
 		}
@@ -180,7 +180,7 @@ public final class PackDropHandler {
 		} else if (root.has("definitions") && root.get("definitions").isJsonObject()) {
 			defines = root.getAsJsonObject("definitions");
 		}
-		if (defines == null || defines.isEmpty()) {
+		if (defines == null || defines.keySet().isEmpty()) {
 			return false;
 		}
 		for (String key : defines.keySet()) {

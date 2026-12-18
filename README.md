@@ -2,7 +2,7 @@
 
 > Every keystroke, now with a *thock*.
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.21–1.21.11-2ea44f?style=flat-square)](https://minecraft.net)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.20–26.4-2ea44f?style=flat-square)](https://minecraft.net)
 [![Fabric](https://img.shields.io/badge/Fabric-0.19.3-019CB5?style=flat-square)](https://fabricmc.net)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 [![Modrinth](https://img.shields.io/badge/Modrinth-acoustickey-1bd96a?style=flat-square&logo=modrinth)](https://modrinth.com/mod/acoustickey)
@@ -135,7 +135,7 @@ Two folders — keyboard packs and mouse packs are kept separate:
 
 ## Installation
 
-**Requires:** `Fabric Loader ≥ 0.19.3` · `Java 21` · `Fabric API`
+**Requires:** `Fabric Loader` · `Java 17+` (17 for 1.20.x, 21 for 1.21.x, 25 for 26.x) · `Fabric API`
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your version.
 2. Put `fabric-api-*.jar` in `mods/` (skip if present).
@@ -143,8 +143,18 @@ Two folders — keyboard packs and mouse packs are kept separate:
 
 | File | Minecraft |
 |---|---|
-| `acoustickey-*-mc1.21-1.21.8.jar` | 1.21 – 1.21.8 |
-| `acoustickey-*-mc1.21.9-1.21.11.jar` | 1.21.9 – 1.21.11 |
+| `acoustickey-*+1.20.1.jar` | 1.20 – 1.20.1 |
+| `acoustickey-*+1.20.2.jar` | 1.20.2 |
+| `acoustickey-*+1.20.4.jar` | 1.20.3 – 1.20.4 |
+| `acoustickey-*+1.20.6.jar` | 1.20.5 – 1.20.6 |
+| `acoustickey-*+1.21.jar` | 1.21 – 1.21.1 |
+| `acoustickey-*+1.21.4.jar` | 1.21.2 – 1.21.4 |
+| `acoustickey-*+1.21.8.jar` | 1.21.5 – 1.21.8 |
+| `acoustickey-*+1.21.11.jar` | 1.21.11 – 26.0.x |
+| `acoustickey-*+26.1.2.jar` | 26.1.x |
+| `acoustickey-*+26.2.jar` | 26.2.x |
+| `acoustickey-*+26.3.jar` | 26.3.x |
+| `acoustickey-*+26.4.jar` | 26.4+ |
 
 4. Launch → `Options → Controls → AcousticKey` → set your keys → press `K`.
 

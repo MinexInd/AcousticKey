@@ -206,8 +206,10 @@ public class AcoustiKeyScreen extends Screen {
 			// Use Minecraft's own folder-opening mechanism so it opens in the file manager.
 			//? if >=26.3
 			Blaze3D.openPath(kbDir);
-			//? else
+			//? elif >=1.21
 			//Util.getPlatform().openPath(kbDir);
+			//? else
+			//Util.getPlatform().openFile(kbDir.toFile());
 		} catch (IOException e) {
 			//? if >=26.1 {
 			Minecraft mc = Minecraft.getInstance();

@@ -15,6 +15,9 @@ public class AcoustiKey implements ModInitializer {
 	}
 
 	public static Identifier id(String path) {
+		//? if >=1.21
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+		//? else
+		//return new ResourceLocation(MOD_ID, path);
 	}
 }

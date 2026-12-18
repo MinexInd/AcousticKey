@@ -39,7 +39,7 @@ public class SoundPackManager {
 			currentKeyboardPack = keyboardPacks.stream()
 						.filter(p -> p.getPackId().equals(config.keyboardPackId))
 						.findFirst()
-						.orElse(keyboardPacks.getFirst());
+						.orElse(keyboardPacks.get(0));
 			if (!currentKeyboardPack.getPackId().equals(config.keyboardPackId)) {
 				config.keyboardPackId = currentKeyboardPack.getPackId();
 				config.save();
@@ -50,7 +50,7 @@ public class SoundPackManager {
 			currentMousePack = mousePacks.stream()
 						.filter(p -> p.getPackId().equals(config.mousePackId))
 						.findFirst()
-						.orElse(mousePacks.getFirst());
+						.orElse(mousePacks.get(0));
 			if (!currentMousePack.getPackId().equals(config.mousePackId)) {
 				config.mousePackId = currentMousePack.getPackId();
 				config.save();

@@ -10,7 +10,9 @@ base {
 	archivesName = property('archives_base_name')
 }
 
-def javaVersion = sc.current.parsed.matches('>=26.1') ? JavaVersion.VERSION_25 : JavaVersion.VERSION_21
+def javaVersion = sc.current.parsed.matches('>=26.1') ? JavaVersion.VERSION_25
+		: sc.current.parsed.matches('<1.21') ? JavaVersion.VERSION_17
+		: JavaVersion.VERSION_21
 
 stonecutter {
 	replacements.regex(sc.current.parsed.matches('<26.1')) {
@@ -61,7 +63,9 @@ def modVersion = project.version
 def minecraftRange = property('deps.minecraft_range')
 def javaRequirement = property('deps.java')
 def loaderVersion = property('deps.fabric_loader')
-def mixinJava = sc.current.parsed.matches('>=26.1') ? 'JAVA_25' : 'JAVA_21'
+def mixinJava = sc.current.parsed.matches('>=26.1') ? 'JAVA_25'
+		: sc.current.parsed.matches('<1.21') ? 'JAVA_17'
+		: 'JAVA_21'
 
 processResources {
 	inputs.property 'version', modVersion
