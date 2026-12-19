@@ -152,7 +152,15 @@ public class SoundPackManager {
 			}
 			float vol = volume / 100.0f;
 			int[] sprite = release ? currentMousePack.getReleaseSprite(soundKey) : null;
-			if (sprite == null) {
+			if (release && sprite == null) {
+				// No dedicated release segment: only legacy release keys ("01", "0")
+				// replay the press sound. The base button key stays silent on release,
+				// otherwise every click would play twice.
+				if (!soundKey.startsWith("0")) {
+					continue;
+				}
+				sprite = currentMousePack.getSprite(soundKey);
+			} else if (sprite == null) {
 				sprite = currentMousePack.getSprite(soundKey);
 			}
 			if (sprite != null) {
