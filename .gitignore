@@ -32,6 +32,10 @@ bin/
 
 run/
 
+# release jars
+
+modrinth-jars/
+
 # stonecutter
 
 stonecutter.gradle
