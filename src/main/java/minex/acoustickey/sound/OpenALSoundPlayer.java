@@ -7,6 +7,9 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -14,23 +17,44 @@ import java.util.concurrent.Executors;
 
 public class OpenALSoundPlayer {
 
+	// One canonical output format so every voice can be mixed together.
+	private static final int SAMPLE_RATE = 44100;
+	private static final AudioFormat OUTPUT =
+				new AudioFormat(SAMPLE_RATE, 16, 2, true, false);
+	private static final int FRAME_BYTES = 4; // stereo 16-bit
+	private static final int CHUNK_FRAMES = 441; // 10 ms, keeps latency low
+	private static final int MAX_VOICES = 24;
+	private static final int FADE_IN_FRAMES = (int) (SAMPLE_RATE * 0.002);
+	private static final int FADE_OUT_FRAMES = (int) (SAMPLE_RATE * 0.005);
+
 	private static final Map<String, byte[]> audioCache = new ConcurrentHashMap<>();
-	private static final Map<String, AudioFormat> formatCache = new ConcurrentHashMap<>();
 	private static final ExecutorService executor = Executors.newFixedThreadPool(4, r -> {
 		Thread t = new Thread(r, "AcoustiKey-Audio");
 		t.setDaemon(true);
 		return t;
 	});
 
-	// Single, last-write-wins playback loop. Keeps only the most recent key sound
-	// queued and cuts off any previously-played audio, so sounds never pile up and
-	// keep playing after you stop typing.
-	private static final Object PLAYBACK_LOCK = new Object();
-	private static byte[] pendingPcm;
-	private static AudioFormat pendingFormat;
-	private static float pendingVolume;
-	private static volatile boolean running = true;
+	// Voices play on top of each other like a real keyboard: the mixer adds
+	// them, and the oldest one fades out when the pool is full instead of
+	// cutting anything abruptly.
+	private static final class Voice {
+		final byte[] pcm;
+		int pos;
+		float volume;
+		int fadeIn = FADE_IN_FRAMES;
+		int fadeOut = FADE_OUT_FRAMES;
+		volatile boolean stopping;
 
+		Voice(byte[] pcm, float volume) {
+			this.pcm = pcm;
+			this.volume = volume;
+		}
+	}
+
+	private static final Object LOCK = new Object();
+	private static final List<Voice> voices = new ArrayList<>();
+	private static final List<Voice> pending = new ArrayList<>();
+	private static volatile boolean running = true;
 	private static boolean initialized = false;
 
 	public static void initialize() {
@@ -47,9 +71,10 @@ public class OpenALSoundPlayer {
 	public static void shutdown() {
 		executor.shutdownNow();
 		running = false;
-		synchronized (PLAYBACK_LOCK) {
-			pendingPcm = null;
-			PLAYBACK_LOCK.notifyAll();
+		synchronized (LOCK) {
+			pending.clear();
+			voices.clear();
+			LOCK.notifyAll();
 		}
 	}
 
@@ -69,112 +94,107 @@ public class OpenALSoundPlayer {
 			initialize();
 		}
 
-		// Decode on the worker pool (never blocks the render thread), then hand the
-		// resulting PCM to the single last-write-wins playback loop.
 		executor.submit(() -> {
-			byte[] fullPcm = audioCache.get(filePath);
-			AudioFormat format = formatCache.get(filePath);
-
-			if (fullPcm == null || format == null) {
-				fullPcm = audioCache.computeIfAbsent(filePath, OpenALSoundPlayer::loadFullAudio);
-				format = formatCache.get(filePath);
-				if (fullPcm == null || format == null || fullPcm.length == 0) {
-					return;
-				}
+			byte[] fullPcm = audioCache.computeIfAbsent(filePath, OpenALSoundPlayer::loadFullAudio);
+			if (fullPcm == null || fullPcm.length == 0) {
+				return;
 			}
 
 			if (sprite != null) {
-				byte[] sliced = sliceAudio(fullPcm, format, sprite[0], sprite[1]);
+				byte[] sliced = sliceAudio(fullPcm, OUTPUT, sprite[0], sprite[1]);
 				if (sliced.length > 0) {
 					fullPcm = sliced;
 				}
 			}
 
-			requestPlayback(fullPcm, format, volume);
+			synchronized (LOCK) {
+				pending.add(new Voice(fullPcm, volume));
+				LOCK.notifyAll();
+			}
 		});
 	}
 
-	private static void requestPlayback(byte[] pcm, AudioFormat format, float volume) {
-		synchronized (PLAYBACK_LOCK) {
-			pendingPcm = pcm;
-			pendingFormat = format;
-			pendingVolume = volume;
-			PLAYBACK_LOCK.notifyAll();
-		}
-	}
-
 	private static void playbackLoop() {
-		SourceDataLine line = null;
-		AudioFormat lineFormat = null;
+		SourceDataLine line;
+		try {
+			line = AudioSystem.getSourceDataLine(OUTPUT);
+			line.open(OUTPUT, CHUNK_FRAMES * FRAME_BYTES * 8);
+			line.start();
+		} catch (Exception e) {
+			AcoustiKey.LOGGER.warn("Could not open audio output", e);
+			return;
+		}
+
+		byte[] chunk = new byte[CHUNK_FRAMES * FRAME_BYTES];
+		float[] mix = new float[CHUNK_FRAMES * 2];
 
 		while (running) {
-			byte[] data;
-			AudioFormat format;
-			float volume;
-
-			synchronized (PLAYBACK_LOCK) {
-				while (running && pendingPcm == null) {
+			List<Voice> active;
+			synchronized (LOCK) {
+				while (running && voices.isEmpty() && pending.isEmpty()) {
 					try {
-						PLAYBACK_LOCK.wait();
+						LOCK.wait();
 					} catch (InterruptedException e) {
+						closeQuietly(line);
 						return;
 					}
 				}
 				if (!running) {
 					break;
 				}
-				data = pendingPcm;
-				format = pendingFormat;
-				volume = pendingVolume;
-				pendingPcm = null;
+				voices.addAll(pending);
+				pending.clear();
+				while (voices.size() > MAX_VOICES) {
+					voices.remove(0).stopping = true;
+				}
+				active = new ArrayList<>(voices);
 			}
 
-			try {
-				// (Re)use a single line per audio format; cut off and discard any
-				// previously-queued PCM so old sounds don't keep echoing.
-				if (line == null || !format.equals(lineFormat)) {
-					if (line != null) {
-						line.stop();
-						line.close();
-					}
-					line = AudioSystem.getSourceDataLine(format);
-					line.open(format);
-					line.start();
-					lineFormat = format;
-				} else {
-					line.stop();
-					line.flush();
-					line.start();
-				}
-
-				if (line.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-					FloatControl gain = (FloatControl) line.getControl(FloatControl.Type.MASTER_GAIN);
-					float dB = (float) (Math.log10(Math.max(volume, 0.001)) * 20.0);
-					float clamped = Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB));
-					gain.setValue(clamped);
-				}
-
-				int offset = 0;
-				while (offset < data.length) {
-					int len = Math.min(2048, data.length - offset);
-					line.write(data, offset, len);
-					offset += len;
-				}
-				line.drain();
-			} catch (LineUnavailableException e) {
-				AcoustiKey.LOGGER.warn("Audio line unavailable for playback");
-				closeQuietly(line);
-				line = null;
-				lineFormat = null;
-			} catch (RuntimeException e) {
-				AcoustiKey.LOGGER.warn("Audio playback error", e);
-				closeQuietly(line);
-				line = null;
-				lineFormat = null;
+			Arrays.fill(mix, 0f);
+			for (Voice voice : active) {
+				mixVoice(voice, mix);
 			}
+
+			synchronized (LOCK) {
+				voices.removeIf(v -> v.pos >= v.pcm.length);
+			}
+
+			for (int i = 0; i < mix.length; i++) {
+				int sample = Math.round(mix[i] * 32767f);
+				sample = Math.max(-32768, Math.min(32767, sample));
+				chunk[i * 2] = (byte) sample;
+				chunk[i * 2 + 1] = (byte) (sample >> 8);
+			}
+			line.write(chunk, 0, chunk.length);
 		}
 
+		line.stop();
 		closeQuietly(line);
+	}
+
+	private static void mixVoice(Voice voice, float[] mix) {
+		byte[] pcm = voice.pcm;
+		int frames = Math.min(CHUNK_FRAMES, (pcm.length - voice.pos) / FRAME_BYTES);
+		for (int frame = 0; frame < frames; frame++) {
+			float gain = voice.volume;
+			if (voice.fadeIn > 0) {
+				gain *= 1f - (voice.fadeIn / (float) FADE_IN_FRAMES);
+				voice.fadeIn--;
+			}
+			if (voice.stopping && voice.fadeOut > 0) {
+				gain *= voice.fadeOut / (float) FADE_OUT_FRAMES;
+				voice.fadeOut--;
+			}
+			int offset = voice.pos + frame * FRAME_BYTES;
+			for (int ch = 0; ch < 2; ch++) {
+				short sample = (short) ((pcm[offset + ch * 2] & 0xFF) | (pcm[offset + ch * 2 + 1] << 8));
+				mix[frame * 2 + ch] += (sample / 32768f) * gain;
+			}
+		}
+		voice.pos += frames * FRAME_BYTES;
+		if (voice.stopping && voice.fadeOut <= 0) {
+			voice.pos = pcm.length;
+		}
 	}
 
 	private static void closeQuietly(SourceDataLine line) {
@@ -215,30 +235,32 @@ public class OpenALSoundPlayer {
 
 			String lower = filePath.toLowerCase();
 			try {
+				byte[] pcm;
+				AudioFormat sourceFormat;
 				if (lower.endsWith(".ogg")) {
 					OggDecoder.DecodedAudio decoded = OggDecoder.decode(new ByteArrayInputStream(rawData));
-					formatCache.put(filePath, decoded.format);
-					return decoded.pcmData;
+					pcm = decoded.pcmData;
+					sourceFormat = decoded.format;
 				} else {
 					AudioInputStream audioStream = AudioSystem.getAudioInputStream(new ByteArrayInputStream(rawData));
-					AudioFormat format = audioStream.getFormat();
-					// MP3/FLAC arrive encoded - convert them to PCM before playback.
-					if (format.getEncoding() != AudioFormat.Encoding.PCM_SIGNED
-								&& format.getEncoding() != AudioFormat.Encoding.PCM_UNSIGNED) {
-						AudioFormat[] targets = AudioSystem.getTargetFormats(AudioFormat.Encoding.PCM_SIGNED, format);
-						AudioFormat pcm = targets.length > 0 ? targets[0]
-									: new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, format.getSampleRate(), 16,
-											format.getChannels(), format.getChannels() * 2, format.getSampleRate(), false);
-						AudioInputStream converted = AudioSystem.getAudioInputStream(pcm, audioStream);
+					sourceFormat = audioStream.getFormat();
+					// MP3/FLAC arrive encoded - convert them to PCM first.
+					if (sourceFormat.getEncoding() != AudioFormat.Encoding.PCM_SIGNED
+								&& sourceFormat.getEncoding() != AudioFormat.Encoding.PCM_UNSIGNED) {
+						AudioFormat[] targets = AudioSystem.getTargetFormats(AudioFormat.Encoding.PCM_SIGNED, sourceFormat);
+						AudioFormat pcmFormat = targets.length > 0 ? targets[0]
+									: new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, sourceFormat.getSampleRate(), 16,
+											sourceFormat.getChannels(), sourceFormat.getChannels() * 2,
+											sourceFormat.getSampleRate(), false);
+						AudioInputStream converted = AudioSystem.getAudioInputStream(pcmFormat, audioStream);
 						audioStream.close();
 						audioStream = converted;
-						format = converted.getFormat();
+						sourceFormat = converted.getFormat();
 					}
-					formatCache.put(filePath, format);
-					byte[] decoded = audioStream.readAllBytes();
+					pcm = audioStream.readAllBytes();
 					audioStream.close();
-					return decoded;
 				}
+				return toOutputFormat(pcm, sourceFormat);
 			} catch (Exception e) {
 				AcoustiKey.LOGGER.warn("Failed to decode {}: {}", filePath, e.getMessage());
 				return null;
@@ -249,14 +271,75 @@ public class OpenALSoundPlayer {
 		}
 	}
 
+	// Converts any PCM to 16-bit stereo at the output rate so voices can mix.
+	private static byte[] toOutputFormat(byte[] pcm, AudioFormat format) {
+		if (format.getSampleSizeInBits() % 8 != 0) {
+			return null;
+		}
+		int bytesPerSample = format.getSampleSizeInBits() / 8;
+		int srcChannels = Math.max(1, format.getChannels());
+		int srcFrameBytes = bytesPerSample * srcChannels;
+		int srcFrames = pcm.length / srcFrameBytes;
+		if (srcFrames == 0) {
+			return null;
+		}
+
+		boolean bigEndian = format.isBigEndian();
+		boolean unsigned = format.getEncoding() == AudioFormat.Encoding.PCM_UNSIGNED;
+		double ratio = format.getSampleRate() / (double) SAMPLE_RATE;
+		int outFrames = (int) Math.ceil(srcFrames / ratio);
+		byte[] out = new byte[outFrames * FRAME_BYTES];
+
+		for (int frame = 0; frame < outFrames; frame++) {
+			double srcPos = frame * ratio;
+			int i0 = Math.min((int) srcPos, srcFrames - 1);
+			int i1 = Math.min(i0 + 1, srcFrames - 1);
+			double frac = srcPos - i0;
+
+			for (int ch = 0; ch < 2; ch++) {
+				int srcCh = Math.min(ch, srcChannels - 1);
+				float a = readSample(pcm, i0, srcCh, bytesPerSample, srcChannels, bigEndian, unsigned);
+				float b = readSample(pcm, i1, srcCh, bytesPerSample, srcChannels, bigEndian, unsigned);
+				float value = (float) (a + (b - a) * frac);
+				short sample = (short) Math.max(-32768, Math.min(32767, Math.round(value * 32767f)));
+				int offset = frame * FRAME_BYTES + ch * 2;
+				out[offset] = (byte) sample;
+				out[offset + 1] = (byte) (sample >> 8);
+			}
+		}
+		return out;
+	}
+
+	private static float readSample(byte[] pcm, int frame, int channel, int bytesPerSample,
+				int channels, boolean bigEndian, boolean unsigned) {
+		int offset = (frame * channels + channel) * bytesPerSample;
+		int value = 0;
+		if (bigEndian) {
+			for (int i = 0; i < bytesPerSample; i++) {
+				value = (value << 8) | (pcm[offset + i] & 0xFF);
+			}
+		} else {
+			for (int i = bytesPerSample - 1; i >= 0; i--) {
+				value = (value << 8) | (pcm[offset + i] & 0xFF);
+			}
+		}
+		int bits = bytesPerSample * 8;
+		if (unsigned) {
+			value -= 1 << (bits - 1);
+		} else if (bits < 32) {
+			// sign-extend
+			int shift = 32 - bits;
+			value = (value << shift) >> shift;
+		}
+		return value / (float) (1 << (bits - 1));
+	}
+
 	private static byte[] sliceAudio(byte[] fullPcm, AudioFormat format, int startMs, int durationMs) {
 		if (fullPcm == null || fullPcm.length == 0) {
 			return new byte[0];
 		}
 
-		int sampleSize = format.getSampleSizeInBits() / 8;
-		int channels = format.getChannels();
-		int frameSize = sampleSize * channels;
+		int frameSize = FRAME_BYTES;
 		float sampleRate = format.getSampleRate();
 
 		int startSample = (int) ((startMs / 1000.0) * sampleRate);
