@@ -20,6 +20,7 @@ public class SoundPack {
 	private final Map<String, int[]> spriteDefines;
 	private final Map<String, int[]> releaseDefines;
 	private final boolean isDefault;
+	private boolean v2;
 	private final Map<String, List<Take>> recordings = new HashMap<>();
 
 	// Half-open ranges in the mixer's output frames, rounded once at each endpoint.
@@ -34,12 +35,42 @@ public class SoundPack {
 
 	record Take(Slice press, Slice release) {}
 
+	void markV2() {
+		v2 = true;
+	}
+
+	String physicalKey(int physical) {
+		String distinct = v2 ? KeycodeMapper.distinctKey(physical) : null;
+		if (distinct != null && defines.containsKey(distinct)) return distinct;
+		return String.valueOf(KeycodeMapper.toJs(physical));
+	}
+
 	void putTakes(String key, List<Take> takes) {
 		recordings.put(key, List.copyOf(takes));
 	}
 
 	List<Take> takes(String key) {
-		return recordings.get(key);
+		List<Take> all = recordings.get(key);
+		if (all == null || all.size() == 1) return all;
+		int frames = OpenALSoundPlayer.cachedFrames(getSoundPath(key));
+		if (frames < 0) return all;
+		// Retain the base at index zero, even when it is silent. Clamp trailing frames in the mixer.
+		for (int i = 1; i < all.size(); i++) {
+			if (!fits(all.get(i), frames)) {
+				List<Take> valid = new java.util.ArrayList<>();
+				valid.add(all.get(0));
+				for (int j = 1; j < all.size(); j++) {
+					if (fits(all.get(j), frames)) valid.add(all.get(j));
+				}
+				recordings.put(key, valid);
+				return valid;
+			}
+		}
+		return all;
+	}
+
+	private static boolean fits(Take take, int frames) {
+		return take.press().start() < frames && (take.release() == null || take.release().start() < frames);
 	}
 
 	public SoundPack(String packId, String displayName, String absolutePath,
@@ -65,6 +96,15 @@ public class SoundPack {
 	// segment that should play when the key comes up.
 	public void setReleaseSpriteDefine(String keycode, int startMs, int durationMs) {
 		this.releaseDefines.put(keycode, new int[]{startMs, durationMs});
+	}
+
+	String resolveKey(String key, boolean fallback) {
+		if (!fallback || defines.containsKey(key)) return key;
+		for (int letter = 'A'; letter <= 'Z'; letter++) {
+			String candidate = Integer.toString(letter);
+			if (defines.containsKey(candidate)) return candidate;
+		}
+		return key;
 	}
 
 	public String getPackId() {

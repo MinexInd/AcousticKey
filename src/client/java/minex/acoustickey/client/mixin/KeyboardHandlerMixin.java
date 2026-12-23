@@ -19,6 +19,10 @@ public class KeyboardHandlerMixin {
 		}
 
 		SoundPackManager manager = SoundPackManager.getInstance();
+		if (!net.minecraft.client.Minecraft.getInstance().isWindowActive()) {
+			manager.resetKeys();
+			return;
+		}
 		if (action == 1) {
 			manager.playKeyDown(input.key());
 		} else if (action == 0) {
@@ -33,6 +37,10 @@ public class KeyboardHandlerMixin {
 		}
 
 		SoundPackManager manager = SoundPackManager.getInstance();
+		if (!net.minecraft.client.Minecraft.getInstance().isWindowActive()) {
+			manager.resetKeys();
+			return;
+		}
 		if (action == 1) {
 			manager.playKeyDown(key);
 		} else if (action == 0) {

@@ -140,6 +140,12 @@ public class AcoustiKeyScreen extends Screen {
 			btn.setMessage(toggleLabel("Vary key sounds", config.varyKeySounds));
 		}).pos(innerX, btnY + 24).size(listW, btnH).build());
 
+		this.addRenderableWidget(Button.builder(toggleLabel("Missing key fallback", config.missingKeyFallback), btn -> {
+			config.missingKeyFallback = !config.missingKeyFallback;
+			config.save();
+			btn.setMessage(toggleLabel("Missing key fallback", config.missingKeyFallback));
+		}).pos(innerX + listW + GAP, btnY + 24).size(listW, btnH).build());
+
 		int footerY = this.height - 50;
 		int footBtnW = 88;
 		this.addRenderableWidget(Button.builder(Component.literal("Refresh"), btn -> {

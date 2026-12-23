@@ -20,6 +20,15 @@ final class KeyPlayback {
 		this.random = random;
 	}
 
+	Selection select(int physical, SoundPack pack, boolean randomKey, boolean fallback, boolean vary) {
+		String key = pack.physicalKey(physical);
+		if (randomKey && !pack.getDefines().isEmpty()) {
+			var keys = new java.util.ArrayList<>(pack.getDefines().keySet());
+			key = keys.get(random.nextInt(keys.size()));
+		}
+		return press(physical, pack, pack.resolveKey(key, fallback), vary);
+	}
+
 	Selection press(int physical, SoundPack pack, String key, boolean vary) {
 		held.remove(physical);
 		if (!pack.getDefines().containsKey(key)) return null;
@@ -27,6 +36,9 @@ final class KeyPlayback {
 		int index = 0;
 		if (takes != null && takes.size() > 1) {
 			History h = history.computeIfAbsent(new HistoryKey(physical, key), ignored -> new History());
+			if (h.last >= takes.size() || h.previous >= takes.size()) {
+				h.last = h.previous = -1;
+			}
 			if (vary) {
 				int second = takes.size() >= 4 ? h.previous : -1;
 				int count = takes.size() - (h.last >= 0 ? 1 : 0) - (second >= 0 ? 1 : 0);

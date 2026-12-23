@@ -183,3 +183,9 @@ the next press. Random chooses another key from the pack first (possibly the
 same key), then variation chooses a take for that key. Key-Up uses the paired
 release if present. Press-only V2 sprites stay silent on release. The bundled
 F65 has no variants. Mouse and multi-file definitions ignore variants.
+
+**Missing key fallback** is off by default. For an unmapped keyboard key it
+uses the first defined letter A–Z in the selected pack, or stays silent if
+there is none. Random takes priority. Malformed V2 sprite timings are skipped.
+Slices ending past the decoded file are clipped. Empty slices never play the
+whole file. Individual files without timing still play in full.

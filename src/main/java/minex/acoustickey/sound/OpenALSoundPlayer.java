@@ -27,7 +27,7 @@ public class OpenALSoundPlayer {
 	private static final int FADE_IN_FRAMES = (int) (SAMPLE_RATE * 0.002);
 	private static final int FADE_OUT_FRAMES = (int) (SAMPLE_RATE * 0.005);
 
-	private static final Map<String, byte[]> audioCache = new ConcurrentHashMap<>();
+	private static volatile Map<String, byte[]> audioCache = new ConcurrentHashMap<>();
 	private static final ExecutorService executor = Executors.newFixedThreadPool(4, r -> {
 		Thread t = new Thread(r, "AcoustiKey-Audio");
 		t.setDaemon(true);
@@ -78,11 +78,26 @@ public class OpenALSoundPlayer {
 		}
 	}
 
+	// Workers keep their own cache generation so a late decode cannot repopulate a refreshed pack.
+	static void invalidate() {
+		synchronized (LOCK) {
+			audioCache = new ConcurrentHashMap<>();
+			pending.clear();
+			voices.clear();
+		}
+	}
+
+	static int cachedFrames(String path) {
+		byte[] pcm = audioCache.get(path);
+		return pcm == null ? -1 : pcm.length / FRAME_BYTES;
+	}
+
 	public static void preload(String filePath) {
 		if (filePath == null || audioCache.containsKey(filePath)) {
 			return;
 		}
-		executor.submit(() -> audioCache.computeIfAbsent(filePath, OpenALSoundPlayer::loadFullAudio));
+		var cache = audioCache;
+		executor.submit(() -> cache.computeIfAbsent(filePath, OpenALSoundPlayer::loadFullAudio));
 	}
 
 	public static void playSound(String filePath, float volume) {
@@ -99,8 +114,9 @@ public class OpenALSoundPlayer {
 			initialize();
 		}
 
+		var cache = audioCache;
 		executor.submit(() -> {
-			byte[] fullPcm = audioCache.computeIfAbsent(filePath, OpenALSoundPlayer::loadFullAudio);
+			byte[] fullPcm = cache.computeIfAbsent(filePath, OpenALSoundPlayer::loadFullAudio);
 			if (fullPcm == null || fullPcm.length == 0) {
 				return;
 			}
@@ -111,6 +127,7 @@ public class OpenALSoundPlayer {
 			}
 
 			synchronized (LOCK) {
+				if (cache != audioCache) return;
 				pending.add(new Voice(fullPcm, volume));
 				LOCK.notifyAll();
 			}

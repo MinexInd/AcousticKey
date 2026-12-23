@@ -39,6 +39,9 @@ public class SoundPackManager {
 
 	public void reloadPacks() {
 		resetKeys();
+		currentKeyboardPack = null;
+		currentMousePack = null;
+		OpenALSoundPlayer.invalidate();
 		keyboardPacks = SoundPackLoader.loadKeyboardPacks();
 		mousePacks = SoundPackLoader.loadMousePacks();
 
@@ -83,16 +86,12 @@ public class SoundPackManager {
 
 	public void playKeyDown(int keyCode) {
 		if (config.muted || currentKeyboardPack == null) {
+			playback.release(keyCode);
 			return;
 		}
 
-		String soundKey = String.valueOf(KeycodeMapper.toJs(keyCode));
-		if (config.randomSoundsEnabled && !currentKeyboardPack.getDefines().isEmpty()) {
-			List<String> keys = new ArrayList<>(currentKeyboardPack.getDefines().keySet());
-			soundKey = keys.get((int) (Math.random() * keys.size()));
-		}
-
-		playKeyboardSound(playback.press(keyCode, currentKeyboardPack, soundKey, config.varyKeySounds), false);
+		playKeyboardSound(playback.select(keyCode, currentKeyboardPack, config.randomSoundsEnabled,
+				config.missingKeyFallback, config.varyKeySounds), false);
 	}
 
 	public void playKeyUp(int keyCode) {
@@ -206,6 +205,8 @@ public class SoundPackManager {
 
 	public void setCurrentKeyboardPack(SoundPack pack) {
 		resetKeys();
+		OpenALSoundPlayer.invalidate();
+		preloadPackSounds(currentMousePack);
 		this.currentKeyboardPack = pack;
 		if (pack != null) {
 			config.keyboardPackId = pack.getPackId();
@@ -215,6 +216,8 @@ public class SoundPackManager {
 	}
 
 	public void setCurrentMousePack(SoundPack pack) {
+		OpenALSoundPlayer.invalidate();
+		preloadPackSounds(currentKeyboardPack);
 		this.currentMousePack = pack;
 		if (pack != null) {
 			config.mousePackId = pack.getPackId();

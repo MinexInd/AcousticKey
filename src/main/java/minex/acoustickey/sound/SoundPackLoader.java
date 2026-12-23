@@ -197,12 +197,24 @@ public class SoundPackLoader {
 		Map<String, String> defines = new HashMap<>();
 		SoundPack pack = new SoundPack(packId, name, absolutePath, defineType, includesNumpad, compatibility, defines);
 
+		pack.markV2();
 		for (Map.Entry<String, JsonElement> entry : definitions.entrySet()) {
-			String key = KeycodeMapper.jsFromW3c(entry.getKey());
+			String code = entry.getKey();
+			String key = KeycodeMapper.jsFromW3c(code);
+			if (!mouse) {
+				key = switch (code) {
+					case "IntlBackslash", "IntlRo", "IntlYen", "NumpadEqual" -> code;
+					case "ShiftRight", "ControlRight", "AltRight" ->
+							definitions.has(code.replace("Right", "Left")) ? code : key;
+					case "NumpadEnter" -> definitions.has("Enter") ? code : key;
+					default -> key;
+				};
+			}
 			if (key == null || !entry.getValue().isJsonObject()) {
 				continue;
 			}
 			JsonObject def = entry.getValue().getAsJsonObject();
+			if (def.has("audio_file") && !def.get("audio_file").isJsonPrimitive()) continue;
 			String file = getStringOrDefault(def, "audio_file", mainFile);
 			if (file.isEmpty()) {
 				continue;
