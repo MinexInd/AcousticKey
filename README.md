@@ -42,7 +42,9 @@ All preferences are stored in `.minecraft/config/acoustickey.json`:
 
 ```json
 {
-  "keyboardPackId": "default-keyboard",
+  "keyboardPackId": "default-aula-f75",
+  "varyKeySounds": true,
+  "missingKeyFallback": false,
   "mousePackId": "default-mouse",
   "keyboardVolume": 80,
   "mouseVolume": 80,
@@ -59,12 +61,16 @@ All preferences are stored in `.minecraft/config/acoustickey.json`:
 
 ### Included Packs
 
-AcousticKey ships with CC0 (public domain) packs from the [Mechvibes sound pack library](https://mechvibes.com/sound-packs?license=CC0):
+New installations start with AULA F75 for a more varied typing sound.
+Saved selections are preserved. The F75 and Rainy75 packs include separate release
+samples. Enable Key-Up to hear them.
 
+- `default-aula-f75` - **AULA F75 – Leobog Ice Vein Balanced**, by boran (CC BY 4.0)
+- `default-rainy75` - **Rainy75 – Violet Natural Return**, by boran (CC BY 4.0)
 - `default-keyboard` - **Aula F65 with Greywood v3 switches**, by boran
 - `default-mouse` - **Logitech G Pro**, by Nqdv
 
-CC0 requires no attribution, but the authors are credited anyway - full details in `SOUND-CREDITS.md`.
+See [SOUND-CREDITS.md](SOUND-CREDITS.md) for sources and licenses. F65 and G Pro remain CC0.
 
 > **Heads-up for existing users:** the previously bundled Mechvibes recordings (Cherry MX Blue/Brown/Red, EG Oreo) were removed because their licenses did not permit redistribution. You can still download any Mechvibes pack from [mechvibes.com](https://mechvibes.com/sound-packs) and load it into AcousticKey yourself - V1 and V2 formats both work.
 
@@ -161,6 +167,7 @@ Not every pack defines every key. Try a bundled pack; if the key is silent there
 
 - [MechVibes](https://github.com/hainguyents13/mechvibes/) - original soundpack framework
 - [MechVibes++](https://github.com/PyroCalzone/MechVibesPlusPlus) - extended soundpack specification & editor
+- AULA F75 and Rainy75 by **boran** (CC BY 4.0)
 - Bundled CC0 sounds by **boran** (Aula F65) and **Nqdv** (Logitech G Pro) via the Mechvibes library
 - Audio decoding: JOrbis (OGG), MP3SPI/JLayer/Tritonus (MP3), jFLAC (FLAC)
 - Built using OpenAL for low-latency playback

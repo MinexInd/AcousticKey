@@ -15,7 +15,7 @@ public class AcoustiKeyConfig {
 				.getConfigDir()
 			.resolve("acoustickey.json");
 
-	public String keyboardPackId = "";
+	public String keyboardPackId = "default-aula-f75";
 	public String mousePackId = "";
 	public int keyboardVolume = 80;
 	public int mouseVolume = 80;

@@ -26,7 +26,7 @@ public class SoundPackLoader {
 	}
 
 	private static final Set<String> DEFAULT_KEYBOARD_FOLDERS = Set.of(
-		"default-keyboard", "default-mouse");
+		"default-aula-f75", "default-rainy75", "default-keyboard", "default-mouse");
 	private static final Set<String> DEFAULT_MOUSE_FOLDERS = Set.of("default-mouse");
 
 	public static List<SoundPack> loadKeyboardPacks() {
@@ -47,7 +47,7 @@ public class SoundPackLoader {
 		List<SoundPack> packs = new ArrayList<>();
 		String[] defaultPacks = isMouse
 					? new String[]{"default-mouse"}
-					: new String[]{"default-keyboard"};
+					: new String[]{"default-aula-f75", "default-rainy75", "default-keyboard"};
 
 		for (String packName : defaultPacks) {
 			String resourcePath = "assets/acoustickey/soundpacks/" + packName + "/";
@@ -71,7 +71,7 @@ public class SoundPackLoader {
 			return null;
 		}
 
-		try (BufferedReader reader = new BufferedReader(new InputStreamReader(configStream))) {
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(configStream, java.nio.charset.StandardCharsets.UTF_8))) {
 			JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
 			String folderName = resourcePath.replaceAll("/+$", "").replaceAll(".*/", "").replaceFirst("^default-", "");
 			String packId = "default-" + folderName;

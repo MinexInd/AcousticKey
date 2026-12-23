@@ -1,11 +1,23 @@
 # Sound Credits
 
-All bundled sound packs are from the Mechvibes sound pack library, filtered to
-**CC0 1.0 Universal** (public domain dedication). CC0 does not require
-attribution - the pack authors are credited here because they deserve it.
+Sound packs from the Mechvibes library retain their own licenses.
+The original Aula F65 and Logitech G Pro recordings are CC0.
 
-Library: https://mechvibes.com/sound-packs?license=CC0
-License text: https://creativecommons.org/publicdomain/zero/1.0/
+## default-aula-f75
+
+- **AULA F75 • Leobog Ice Vein Balanced** by **boran**
+- Pack page: https://mechvibes.com/sound-packs/aula-f75-leobog-ice-vein-balanced
+- Mechvibes library pack: `mv-0f8b854d020543e58baa534f9bc60df4`
+- License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Unmodified config.json and audio.wav.
+
+## default-rainy75
+
+- **Rainy75 • Violet Natural Return** by **boran**
+- Pack page: https://mechvibes.com/sound-packs/rainy75-violet-natural-return
+- Mechvibes library pack: `mv-d9cb42b46d124f5ca929749603f7ec15`
+- License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Unmodified config.json and audio.wav.
 
 ## default-keyboard
 
