@@ -47,6 +47,7 @@ public class AcoustiKeyClient implements ClientModInitializer {
 		);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (!client.isWindowActive()) SoundPackManager.getInstance().resetKeys();
 			if (guiKey.consumeClick()) {
 				// Allow opening settings from any screen (menu, world, etc.) and avoid
 				// stacking duplicate screens on repeated presses.
@@ -62,6 +63,7 @@ public class AcoustiKeyClient implements ClientModInitializer {
 			}
 			if (muteKey.consumeClick()) {
 				SoundPackManager manager = SoundPackManager.getInstance();
+				manager.resetKeys();
 				manager.getConfig().muted = !manager.getConfig().muted;
 				manager.getConfig().save();
 			}

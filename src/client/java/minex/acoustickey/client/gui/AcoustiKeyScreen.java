@@ -106,6 +106,7 @@ public class AcoustiKeyScreen extends Screen {
 		int btnH = 22;
 
 		muteBtn = Button.builder(toggleLabel("Mute", config.muted), btn -> {
+			SoundPackManager.getInstance().resetKeys();
 			config.muted = !config.muted;
 			config.save();
 			btn.setMessage(toggleLabel("Mute", config.muted));
@@ -132,6 +133,12 @@ public class AcoustiKeyScreen extends Screen {
 			btn.setMessage(toggleLabel("Random", config.randomSoundsEnabled));
 		}).pos(innerX + listW + GAP + btnW + 4, btnY).size(btnW, btnH).build();
 		this.addRenderableWidget(randomBtn);
+
+		this.addRenderableWidget(Button.builder(toggleLabel("Vary key sounds", config.varyKeySounds), btn -> {
+			config.varyKeySounds = !config.varyKeySounds;
+			config.save();
+			btn.setMessage(toggleLabel("Vary key sounds", config.varyKeySounds));
+		}).pos(innerX, btnY + 24).size(listW, btnH).build());
 
 		int footerY = this.height - 50;
 		int footBtnW = 88;

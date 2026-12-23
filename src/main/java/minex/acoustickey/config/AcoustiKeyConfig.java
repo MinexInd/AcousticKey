@@ -22,6 +22,7 @@ public class AcoustiKeyConfig {
 	public boolean muted = false;
 	public boolean keyUpEnabled = false;
 	public boolean mouseSoundsEnabled = true;
+	public boolean varyKeySounds = true;
 	public boolean randomSoundsEnabled = false;
 
 	public static AcoustiKeyConfig load() {

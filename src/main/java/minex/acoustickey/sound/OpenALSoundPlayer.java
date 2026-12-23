@@ -18,7 +18,7 @@ import java.util.concurrent.Executors;
 public class OpenALSoundPlayer {
 
 	// One canonical output format so every voice can be mixed together.
-	private static final int SAMPLE_RATE = 44100;
+	static final int SAMPLE_RATE = 44100;
 	private static final AudioFormat OUTPUT =
 				new AudioFormat(SAMPLE_RATE, 16, 2, true, false);
 	private static final int FRAME_BYTES = 4; // stereo 16-bit
@@ -86,10 +86,15 @@ public class OpenALSoundPlayer {
 	}
 
 	public static void playSound(String filePath, float volume) {
-		playSound(filePath, volume, null);
+		playSlice(filePath, volume, null);
 	}
 
 	public static void playSound(String filePath, float volume, int[] sprite) {
+		SoundPack.Slice slice = SoundPack.Slice.of(sprite[0], (double) sprite[0] + sprite[1]);
+		if (slice != null) playSlice(filePath, volume, slice);
+	}
+
+	static void playSlice(String filePath, float volume, SoundPack.Slice sprite) {
 		if (!initialized) {
 			initialize();
 		}
@@ -101,10 +106,8 @@ public class OpenALSoundPlayer {
 			}
 
 			if (sprite != null) {
-				byte[] sliced = sliceAudio(fullPcm, OUTPUT, sprite[0], sprite[1]);
-				if (sliced.length > 0) {
-					fullPcm = sliced;
-				}
+				fullPcm = sliceAudio(fullPcm, sprite);
+				if (fullPcm.length == 0) return;
 			}
 
 			synchronized (LOCK) {
@@ -334,27 +337,9 @@ public class OpenALSoundPlayer {
 		return value / (float) (1 << (bits - 1));
 	}
 
-	private static byte[] sliceAudio(byte[] fullPcm, AudioFormat format, int startMs, int durationMs) {
-		if (fullPcm == null || fullPcm.length == 0) {
-			return new byte[0];
-		}
-
-		int frameSize = FRAME_BYTES;
-		float sampleRate = format.getSampleRate();
-
-		int startSample = (int) ((startMs / 1000.0) * sampleRate);
-		int durationSamples = (int) ((durationMs / 1000.0) * sampleRate);
-
-		int startByte = startSample * frameSize;
-		int endByte = Math.min(startByte + durationSamples * frameSize, fullPcm.length);
-
-		if (startByte >= fullPcm.length || startByte < 0) {
-			return new byte[0];
-		}
-
-		int length = endByte - startByte;
-		byte[] sliced = new byte[length];
-		System.arraycopy(fullPcm, startByte, sliced, 0, length);
-		return sliced;
+	static byte[] sliceAudio(byte[] pcm, SoundPack.Slice slice) {
+		int frames = pcm.length / FRAME_BYTES;
+		if (slice.start() < 0 || slice.start() >= frames || slice.end() <= slice.start()) return new byte[0];
+		return Arrays.copyOfRange(pcm, slice.start() * FRAME_BYTES, Math.min(slice.end(), frames) * FRAME_BYTES);
 	}
 }

@@ -164,3 +164,22 @@ Not every pack defines every key. Try a bundled pack; if the key is silent there
 - Bundled CC0 sounds by **boran** (Aula F65) and **Nqdv** (Logitech G Pro) via the Mechvibes library
 - Audio decoding: JOrbis (OGG), MP3SPI/JLayer/Tritonus (MP3), jFLAC (FLAC)
 - Built using OpenAL for low-latency playback
+
+## Per-key recordings
+
+**Vary key sounds** defaults to on. A single-file V2 keyboard pack may supply
+optional takes using the [Mechvibes #231 proposal](https://github.com/hainguyents13/mechvibes/pull/231).
+This is an open proposal. Each interval is [start, end) in milliseconds.
+
+```json
+{"definition_method":"single","audio_file":"audio.ogg","definitions":{
+  "KeyW":{"timing":[[0,60],[70,115]],"variants":[{"timing":[[130,189],[200,249]]}]}
+}}
+```
+
+The base participates equally. Two or three recordings exclude the last one,
+four or more exclude the last two. Turning variation off selects the base on
+the next press. Random chooses another key from the pack first (possibly the
+same key), then variation chooses a take for that key. Key-Up uses the paired
+release if present. Press-only V2 sprites stay silent on release. The bundled
+F65 has no variants. Mouse and multi-file definitions ignore variants.

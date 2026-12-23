@@ -2,6 +2,7 @@ package minex.acoustickey.sound;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 
 public class SoundPack {
 	public enum DefineType {
@@ -19,6 +20,27 @@ public class SoundPack {
 	private final Map<String, int[]> spriteDefines;
 	private final Map<String, int[]> releaseDefines;
 	private final boolean isDefault;
+	private final Map<String, List<Take>> recordings = new HashMap<>();
+
+	// Half-open ranges in the mixer's output frames, rounded once at each endpoint.
+	record Slice(int start, int end) {
+		static Slice of(double from, double to) {
+			if (!Double.isFinite(from) || !Double.isFinite(to) || from < 0 || to <= from) return null;
+			long first = Math.round(from * OpenALSoundPlayer.SAMPLE_RATE / 1000);
+			long last = Math.round(to * OpenALSoundPlayer.SAMPLE_RATE / 1000);
+			return last > first && last <= Integer.MAX_VALUE / 4 ? new Slice((int) first, (int) last) : null;
+		}
+	}
+
+	record Take(Slice press, Slice release) {}
+
+	void putTakes(String key, List<Take> takes) {
+		recordings.put(key, List.copyOf(takes));
+	}
+
+	List<Take> takes(String key) {
+		return recordings.get(key);
+	}
 
 	public SoundPack(String packId, String displayName, String absolutePath,
 				DefineType defineType, boolean includesNumpad, boolean compatibility,
