@@ -22,7 +22,8 @@ public class ToggleButton {
 	}
 
 	private static String makeLabel(String label, boolean val) {
-		return label + ": " + (val ? "ON" : "OFF");
+		return Component.translatable("acoustickey.toggle", Component.translatable(label),
+				Component.translatable(val ? "acoustickey.on" : "acoustickey.off")).getString();
 	}
 
 	public Button getButton() {

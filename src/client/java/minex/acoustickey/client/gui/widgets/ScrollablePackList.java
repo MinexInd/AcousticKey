@@ -20,6 +20,7 @@ public class ScrollablePackList extends AbstractWidget {
 	private final Consumer<SoundPack> onSelect;
 	private int scrollOffset = 0;
 	private SoundPack selected;
+	private SoundPack tooltipPack;
 
 	private static final int BG = 0xFF141420;
 	private static final int SCROLLBAR_BG = 0xFF1A1A28;
@@ -37,6 +38,7 @@ public class ScrollablePackList extends AbstractWidget {
 		this.packs = packs;
 		this.selected = selected;
 		this.onSelect = onSelect;
+		setSelected(selected);
 	}
 
 	public void setSelected(SoundPack pack) {
@@ -60,6 +62,36 @@ public class ScrollablePackList extends AbstractWidget {
 
 	private int getMaxScroll() {
 		return Math.max(0, packs.size() * ITEM_HEIGHT - (height - 2));
+	}
+
+	//? if <1.20.2 {
+	/*public boolean mouseScrolled(double x, double y, double amount) {
+		return mouseScrolled(x, y, 0, amount);
+	}
+	*///?}
+
+	//? if >=1.21.9 {
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		return move(event.key());
+	}
+	//?} else {
+	/*@Override
+	public boolean keyPressed(int key, int scan, int modifiers) {
+		return move(key);
+	}
+	*///?}
+
+	private boolean move(int key) {
+		//? if >=26.3
+		int up = 82, down = 81; // SDL scancodes
+		//? else
+		//int up = 265, down = 264; // GLFW
+		if (!isFocused() || packs.isEmpty() || (key != up && key != down)) return false;
+		int index = packs.indexOf(selected) + (key == up ? -1 : 1);
+		setSelected(packs.get(Math.max(0, Math.min(index, packs.size() - 1))));
+		onSelect.accept(selected);
+		return true;
 	}
 
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
@@ -131,6 +163,11 @@ public class ScrollablePackList extends AbstractWidget {
 
 		ctx.fill(x, y, x + w, y + h, BG);
 
+		if (packs.isEmpty()) {
+			ctx.centeredText(Minecraft.getInstance().font, Component.translatable("acoustickey.empty"),
+					x + w / 2, y + h / 2 - 4, TEXT_DIM);
+		}
+
 		int sbX = x + w - SCROLLBAR_W;
 		ctx.fill(sbX, y + 1, sbX + SCROLLBAR_W, y + h - 1, SCROLLBAR_BG);
 
@@ -144,21 +181,26 @@ public class ScrollablePackList extends AbstractWidget {
 		int innerW = w - SCROLLBAR_W - 1;
 		ctx.enableScissor(x + 1, y + 1, x + innerW, y + h - 1);
 
-		for (int i = 0; i < packs.size(); i++) {
+		SoundPack hint = isFocused() ? selected : null;
+		for (int i = scrollOffset / ITEM_HEIGHT; i < packs.size(); i++) {
 			int entryY = y + i * ITEM_HEIGHT - scrollOffset;
-			if (entryY + ITEM_HEIGHT < y || entryY > y + h) {
-				continue;
-			}
+			if (entryY >= y + h) break;
 			SoundPack pack = packs.get(i);
-			boolean hovered = mouseX >= x && mouseX < x + innerW
+			boolean hovered = mouseY >= y && mouseY < y + h && mouseX >= x && mouseX < x + innerW
 					&& mouseY >= entryY && mouseY < entryY + ITEM_HEIGHT;
+			if (hovered) hint = pack;
 			boolean isSelected = pack == selected;
 			renderEntry(ctx, pack, x, entryY, innerW, ITEM_HEIGHT, hovered, isSelected);
 		}
 
 		ctx.disableScissor();
+		if (hint != tooltipPack) {
+			tooltipPack = hint;
+			setTooltip(hint == null ? null : net.minecraft.client.gui.components.Tooltip.create(
+					Component.literal(hint.getDisplayName())));
+		}
 
-		ctx.fill(x, y, x + w, y + 1, 0xFF333355);
+		ctx.fill(x, y, x + w, y + 1, isFocused() ? 0xFF88BBFF : 0xFF333355);
 		ctx.fill(x, y + h - 1, x + w, y + h, 0xFF333355);
 		ctx.fill(x, y, x + 1, y + h, 0xFF333355);
 		ctx.fill(x + w - 1, y, x + w, y + h, 0xFF333355);
@@ -184,12 +226,17 @@ public class ScrollablePackList extends AbstractWidget {
 		int nameY = y + (h - 18) / 2;
 
 		String prefix = selected ? "\u25B6 " : "";
-		ctx.text(Minecraft.getInstance().font,
-				Component.literal(prefix + name),
+		var font = Minecraft.getInstance().font;
+		String line = prefix + name;
+		int available = w - ITEM_PAD - 4;
+		if (font.width(line) > available) {
+			line = font.plainSubstrByWidth(line, available - font.width("...")) + "...";
+		}
+		ctx.text(font, Component.literal(line),
 				textX, nameY, nameColor);
 
 		ctx.text(Minecraft.getInstance().font,
-				Component.literal(typeTag + " \u00B7 " + defineCount + " keys"),
+				Component.translatable("acoustickey.count", Component.translatable("acoustickey." + typeTag), defineCount),
 				textX, nameY + 11, dimColor);
 	}
 

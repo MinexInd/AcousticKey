@@ -187,11 +187,44 @@ public class KeycodeMapper {
 		W3C_TO_JS.put("NumpadMultiply", "106");
 		W3C_TO_JS.put("NumpadDivide", "111");
 		W3C_TO_JS.put("NumpadDecimal", "110");
+		W3C_TO_JS.put("MetaLeft", "91");
+		W3C_TO_JS.put("MetaRight", "92");
+		W3C_TO_JS.put("ContextMenu", "93");
 		W3C_TO_JS.put("MouseLeft", "1");
 		W3C_TO_JS.put("MouseRight", "2");
 		W3C_TO_JS.put("MouseMiddle", "3");
 		W3C_TO_JS.put("Mouse4", "4");
 		W3C_TO_JS.put("Mouse5", "5");
+	}
+
+	// V1 merges these into a single JS key. Keep both recordings when V2 supplies both sides.
+	static String distinctKey(int physical) {
+		//? if >=26.3 {
+		return switch (physical) {
+			case 229 -> "ShiftRight";
+			case 228 -> "ControlRight";
+			case 230 -> "AltRight";
+			case 88 -> "NumpadEnter";
+			case 101 -> "93";
+			case 103 -> "NumpadEqual";
+			case 100 -> "IntlBackslash";
+			case 135 -> "IntlRo";
+			case 137 -> "IntlYen";
+			default -> null;
+		};
+		//?} else {
+		/*return switch (physical) {
+			case 344 -> "ShiftRight";
+			case 345 -> "ControlRight";
+			case 346 -> "AltRight";
+			case 335 -> "NumpadEnter";
+			case 343 -> "91";
+			case 347 -> "92";
+			case 336 -> "NumpadEqual";
+			case 161 -> "IntlBackslash";
+			default -> null;
+		};
+		*///?}
 	}
 
 	public static int toJs(int keyCode) {

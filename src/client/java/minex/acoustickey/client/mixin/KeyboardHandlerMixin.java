@@ -19,7 +19,12 @@ public class KeyboardHandlerMixin {
 		}
 
 		SoundPackManager manager = SoundPackManager.getInstance();
+		if (!net.minecraft.client.Minecraft.getInstance().isWindowActive()) {
+			manager.resetKeys();
+			return;
+		}
 		if (action == 1) {
+			minex.acoustickey.client.AcoustiKeyClient.titlePress(input);
 			manager.playKeyDown(input.key());
 		} else if (action == 0) {
 			manager.playKeyUp(input.key());
@@ -33,7 +38,12 @@ public class KeyboardHandlerMixin {
 		}
 
 		SoundPackManager manager = SoundPackManager.getInstance();
+		if (!net.minecraft.client.Minecraft.getInstance().isWindowActive()) {
+			manager.resetKeys();
+			return;
+		}
 		if (action == 1) {
+			minex.acoustickey.client.AcoustiKeyClient.titlePress(key, scancode);
 			manager.playKeyDown(key);
 		} else if (action == 0) {
 			manager.playKeyUp(key);

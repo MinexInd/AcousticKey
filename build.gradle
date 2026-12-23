@@ -44,6 +44,7 @@ repositories {
 }
 
 dependencies {
+	testImplementation "junit:junit:4.13.2"
 	minecraft "com.mojang:minecraft:${sc.current.version}"
 	loomx.applyMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${property('deps.fabric_loader')}"
@@ -104,6 +105,7 @@ java {
 }
 
 jar {
+	from(rootProject.file('SOUND-CREDITS.md'))
 	from('LICENSE') {
 		rename { "${it}_${property('archives_base_name')}" }
 	}

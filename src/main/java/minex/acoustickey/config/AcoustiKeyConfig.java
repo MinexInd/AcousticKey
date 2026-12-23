@@ -15,13 +15,15 @@ public class AcoustiKeyConfig {
 				.getConfigDir()
 			.resolve("acoustickey.json");
 
-	public String keyboardPackId = "";
+	public String keyboardPackId = "default-aula-f75";
 	public String mousePackId = "";
 	public int keyboardVolume = 80;
 	public int mouseVolume = 80;
 	public boolean muted = false;
 	public boolean keyUpEnabled = false;
 	public boolean mouseSoundsEnabled = true;
+	public boolean missingKeyFallback = false;
+	public boolean varyKeySounds = true;
 	public boolean randomSoundsEnabled = false;
 
 	public static AcoustiKeyConfig load() {
