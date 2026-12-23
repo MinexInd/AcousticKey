@@ -131,6 +131,11 @@ public class ScrollablePackList extends AbstractWidget {
 
 		ctx.fill(x, y, x + w, y + h, BG);
 
+		if (packs.isEmpty()) {
+			ctx.centeredText(Minecraft.getInstance().font, Component.translatable("acoustickey.empty"),
+					x + w / 2, y + h / 2 - 4, TEXT_DIM);
+		}
+
 		int sbX = x + w - SCROLLBAR_W;
 		ctx.fill(sbX, y + 1, sbX + SCROLLBAR_W, y + h - 1, SCROLLBAR_BG);
 
@@ -189,7 +194,7 @@ public class ScrollablePackList extends AbstractWidget {
 				textX, nameY, nameColor);
 
 		ctx.text(Minecraft.getInstance().font,
-				Component.literal(typeTag + " \u00B7 " + defineCount + " keys"),
+				Component.translatable("acoustickey.count", Component.translatable("acoustickey." + typeTag), defineCount),
 				textX, nameY + 11, dimColor);
 	}
 

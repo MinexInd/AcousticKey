@@ -10,7 +10,7 @@ public class VolumeSlider extends AbstractSliderButton {
 	private final Consumer<Integer> onChange;
 
 	public VolumeSlider(int x, int y, int width, int height, String label, int initialValue, Consumer<Integer> onChange) {
-		super(x, y, width, height, Component.literal(label + ": " + initialValue), initialValue / 100.0);
+		super(x, y, width, height, Component.translatable("acoustickey.level", Component.translatable(label), initialValue), initialValue / 100.0);
 		this.label = label;
 		this.onChange = onChange;
 		updateMessage();
@@ -18,7 +18,7 @@ public class VolumeSlider extends AbstractSliderButton {
 
 	@Override
 	protected void updateMessage() {
-		this.setMessage(Component.literal(label + ": " + (int) (this.value * 100)));
+		this.setMessage(Component.translatable("acoustickey.level", Component.translatable(label), (int) (this.value * 100)));
 	}
 
 	@Override

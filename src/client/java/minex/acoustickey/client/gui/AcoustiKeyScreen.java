@@ -48,11 +48,11 @@ public class AcoustiKeyScreen extends Screen {
 
 	private int panelX;
 	private int panelW;
-	private String statusMessage = null;
+	private Component statusMessage = null;
 	private long statusUntil = 0;
 
 	public AcoustiKeyScreen(Screen parent) {
-		super(Component.literal("AcousticKey"));
+		super(tr("title"));
 		this.parent = parent;
 		this.config = SoundPackManager.getInstance().getConfig();
 	}
@@ -88,14 +88,14 @@ public class AcoustiKeyScreen extends Screen {
 		int volY = listY + listH + 30;
 		int volW = listW - 80;
 		keyboardVolume = new VolumeSlider(innerX + 80, volY, volW, 18,
-			"Keyboard", config.keyboardVolume, val -> {
+			"acoustickey.keyboard", config.keyboardVolume, val -> {
 				config.keyboardVolume = val;
 				config.save();
 			});
 		this.addRenderableWidget(keyboardVolume);
 
 		mouseVolume = new VolumeSlider(innerX + listW + GAP + 80, volY, volW, 18,
-			"Mouse", config.mouseVolume, val -> {
+			"acoustickey.mouse", config.mouseVolume, val -> {
 				config.mouseVolume = val;
 				config.save();
 			});
@@ -105,59 +105,59 @@ public class AcoustiKeyScreen extends Screen {
 		int btnW = (listW - 4) / 2;
 		int btnH = 22;
 
-		muteBtn = Button.builder(toggleLabel("Mute", config.muted), btn -> {
+		muteBtn = Button.builder(toggleLabel("mute", config.muted), btn -> {
 			SoundPackManager.getInstance().resetKeys();
 			config.muted = !config.muted;
 			config.save();
-			btn.setMessage(toggleLabel("Mute", config.muted));
+			btn.setMessage(toggleLabel("mute", config.muted));
 		}).pos(innerX, btnY).size(btnW, btnH).build();
 		this.addRenderableWidget(muteBtn);
 
-		keyUpBtn = Button.builder(toggleLabel("Key-Up", config.keyUpEnabled), btn -> {
+		keyUpBtn = Button.builder(toggleLabel("up", config.keyUpEnabled), btn -> {
 			config.keyUpEnabled = !config.keyUpEnabled;
 			config.save();
-			btn.setMessage(toggleLabel("Key-Up", config.keyUpEnabled));
+			btn.setMessage(toggleLabel("up", config.keyUpEnabled));
 		}).pos(innerX + btnW + 4, btnY).size(btnW, btnH).build();
 		this.addRenderableWidget(keyUpBtn);
 
-		mouseBtn = Button.builder(toggleLabel("Mouse", config.mouseSoundsEnabled), btn -> {
+		mouseBtn = Button.builder(toggleLabel("mouse", config.mouseSoundsEnabled), btn -> {
 			config.mouseSoundsEnabled = !config.mouseSoundsEnabled;
 			config.save();
-			btn.setMessage(toggleLabel("Mouse", config.mouseSoundsEnabled));
+			btn.setMessage(toggleLabel("mouse", config.mouseSoundsEnabled));
 		}).pos(innerX + listW + GAP, btnY).size(btnW, btnH).build();
 		this.addRenderableWidget(mouseBtn);
 
-		randomBtn = Button.builder(toggleLabel("Random", config.randomSoundsEnabled), btn -> {
+		randomBtn = Button.builder(toggleLabel("random", config.randomSoundsEnabled), btn -> {
 			config.randomSoundsEnabled = !config.randomSoundsEnabled;
 			config.save();
-			btn.setMessage(toggleLabel("Random", config.randomSoundsEnabled));
+			btn.setMessage(toggleLabel("random", config.randomSoundsEnabled));
 		}).pos(innerX + listW + GAP + btnW + 4, btnY).size(btnW, btnH).build();
 		this.addRenderableWidget(randomBtn);
 
-		this.addRenderableWidget(Button.builder(toggleLabel("Vary key sounds", config.varyKeySounds), btn -> {
+		this.addRenderableWidget(Button.builder(toggleLabel("vary", config.varyKeySounds), btn -> {
 			config.varyKeySounds = !config.varyKeySounds;
 			config.save();
-			btn.setMessage(toggleLabel("Vary key sounds", config.varyKeySounds));
+			btn.setMessage(toggleLabel("vary", config.varyKeySounds));
 		}).pos(innerX, btnY + 24).size(listW, btnH).build());
 
-		this.addRenderableWidget(Button.builder(toggleLabel("Missing key fallback", config.missingKeyFallback), btn -> {
+		this.addRenderableWidget(Button.builder(toggleLabel("fallback", config.missingKeyFallback), btn -> {
 			config.missingKeyFallback = !config.missingKeyFallback;
 			config.save();
-			btn.setMessage(toggleLabel("Missing key fallback", config.missingKeyFallback));
+			btn.setMessage(toggleLabel("fallback", config.missingKeyFallback));
 		}).pos(innerX + listW + GAP, btnY + 24).size(listW, btnH).build());
 
 		int footerY = this.height - 50;
 		int footBtnW = 88;
-		this.addRenderableWidget(Button.builder(Component.literal("Refresh"), btn -> {
+		this.addRenderableWidget(Button.builder(tr("refresh"), btn -> {
 			SoundPackManager.getInstance().reloadPacks();
 			this.refreshLists();
 		}).pos(innerX, footerY).size(footBtnW, 22).build());
 
-		this.addRenderableWidget(Button.builder(Component.literal("Open Folder"), btn -> {
+		this.addRenderableWidget(Button.builder(tr("folder"), btn -> {
 			openSoundpackFolder();
 		}).pos(innerX + footBtnW + 6, footerY).size(footBtnW + 30, 22).build());
 
-		this.addRenderableWidget(Button.builder(Component.literal("Done"), btn -> this.onClose())
+		this.addRenderableWidget(Button.builder(tr("done"), btn -> this.onClose())
 			.pos(panelX + panelW - PAD - footBtnW, footerY)
 			.size(footBtnW, 22)
 			.build());
@@ -169,9 +169,9 @@ public class AcoustiKeyScreen extends Screen {
 		if (installed > 0) {
 			SoundPackManager.getInstance().reloadPacks();
 			this.refreshLists();
-			this.statusMessage = installed + "/" + total + " pack(s) installed";
+			this.statusMessage = tr("installed", installed, total);
 		} else {
-			this.statusMessage = "No valid soundpack found";
+			this.statusMessage = tr("invalid");
 		}
 		this.statusUntil = System.currentTimeMillis() + 4000;
 	}
@@ -206,9 +206,13 @@ public class AcoustiKeyScreen extends Screen {
 		return key != null ? key.getTranslatedKeyMessage().getString() : fallback;
 	}
 
+	private static Component tr(String key, Object... args) {
+		return Component.translatable("acoustickey." + key, args);
+	}
+
 	private static Component toggleLabel(String name, boolean on) {
-		String state = on ? "\u00A7aON" : "\u00A7cOFF";
-		return Component.literal(name + ": " + state);
+		return tr("toggle", tr(name), tr(on ? "on" : "off")
+				.copy().withStyle(on ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.RED));
 	}
 
 	private void openSoundpackFolder() {
@@ -227,10 +231,10 @@ public class AcoustiKeyScreen extends Screen {
 			//? if >=26.1 {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player != null) {
-				mc.player.sendSystemMessage(Component.literal("Could not open folder"));
+				mc.player.sendSystemMessage(tr("error"));
 			}
 			//?} else {
-			//Minecraft.getInstance().gui.setOverlayMessage(Component.literal("Could not open folder"), false);
+			//Minecraft.getInstance().gui.setOverlayMessage(tr("error"), false);
 			//?}
 		}
 	}
@@ -271,42 +275,42 @@ public class AcoustiKeyScreen extends Screen {
 		int listY = 50;
 
 		ctx.centeredText(this.font,
-			Component.literal("\u00A7l\u00A7fAcousticKey"),
+			tr("title"),
 			panelX + panelW / 2, 12, 0xFFFFFFFF);
 		ctx.centeredText(this.font,
-			Component.literal("\u00A77Sound on every keystroke"),
+			tr("subtitle"),
 			panelX + panelW / 2, 26, TEXT_DIM);
 
 		ctx.text(this.font,
-			Component.literal("\u00A7bKEYBOARD PACKS"),
+			tr("keyboard_packs"),
 			innerX, listY - 14, TEXT_LABEL);
 		ctx.text(this.font,
-			Component.literal("\u00A7bMOUSE PACKS"),
+			tr("mouse_packs"),
 			innerX + listW + GAP, listY - 14, TEXT_LABEL);
 
 		int volY = listY + 210 + 30;
 		ctx.text(this.font,
-			Component.literal("\u00A7bVolume"),
+			tr("volume"),
 			innerX, volY - 14, TEXT_LABEL);
 
 		int btnY = volY + 32;
 		ctx.text(this.font,
-			Component.literal("\u00A7bBehavior"),
+			tr("behavior"),
 			innerX, btnY - 14, TEXT_LABEL);
 
 		String kbName = SoundPackManager.getInstance().getCurrentKeyboardPack() != null
-			? SoundPackManager.getInstance().getCurrentKeyboardPack().getDisplayName() : "None";
+			? SoundPackManager.getInstance().getCurrentKeyboardPack().getDisplayName() : tr("none").getString();
 		String mName = SoundPackManager.getInstance().getCurrentMousePack() != null
-			? SoundPackManager.getInstance().getCurrentMousePack().getDisplayName() : "None";
+			? SoundPackManager.getInstance().getCurrentMousePack().getDisplayName() : tr("none").getString();
 
 		ctx.fill(panelX + PAD, this.height - 18, panelX + panelW - PAD, this.height - 17, 0x33FFFFFF);
 		if (statusMessage != null && System.currentTimeMillis() < statusUntil) {
 			ctx.centeredText(this.font,
-				Component.literal("\u00A7e" + statusMessage),
+				statusMessage,
 				panelX + panelW / 2, this.height - 28, 0xFFFFDD55);
 		}
 		ctx.centeredText(this.font,
-			Component.literal("\u00A77" + bindName(AcoustiKeyClient.getGuiKey(), "K") + " = GUI   \u00A78\u2502   \u00A77" + bindName(AcoustiKeyClient.getMuteKey(), "M") + " = Mute   \u00A78\u2502   \u00A7f" + kbName + " \u00A78\u2502 \u00A7f" + mName),
+			tr("footer", bindName(AcoustiKeyClient.getGuiKey(), "K"), bindName(AcoustiKeyClient.getMuteKey(), "M"), kbName, mName),
 			panelX + panelW / 2, this.height - 14, TEXT_DIM);
 	}
 
