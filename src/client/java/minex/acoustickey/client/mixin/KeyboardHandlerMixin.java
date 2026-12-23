@@ -24,6 +24,7 @@ public class KeyboardHandlerMixin {
 			return;
 		}
 		if (action == 1) {
+			minex.acoustickey.client.AcoustiKeyClient.titlePress(input);
 			manager.playKeyDown(input.key());
 		} else if (action == 0) {
 			manager.playKeyUp(input.key());
@@ -42,6 +43,7 @@ public class KeyboardHandlerMixin {
 			return;
 		}
 		if (action == 1) {
+			minex.acoustickey.client.AcoustiKeyClient.titlePress(key, scancode);
 			manager.playKeyDown(key);
 		} else if (action == 0) {
 			manager.playKeyUp(key);
