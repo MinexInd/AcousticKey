@@ -23,14 +23,12 @@ import java.nio.file.Path;
 
 public class AcoustiKeyScreen extends Screen {
 
-	private static final int PAD = 14;
-	private static final int GAP = 12;
-	private static final int SECTION_H = 18;
+	private static final int GAP = 6;
+	private int pad, listY, listH, volY, btnY;
+	private boolean compact;
 
 	private static final int PANEL_BG = 0xF010101C;
 	private static final int PANEL_ACCENT = 0xFF4444CC;
-	private static final int SUBPANEL_BG = 0xFF141420;
-	private static final int SUBPANEL_BORDER = 0xFF333355;
 	private static final int TEXT_DIM = 0xFF888899;
 	private static final int TEXT_LABEL = 0xFF88BBFF;
 
@@ -59,15 +57,19 @@ public class AcoustiKeyScreen extends Screen {
 
 	@Override
 	protected void init() {
-		int maxPanelW = 520;
-		panelW = Math.min(maxPanelW, this.width - 80);
-		panelX = (this.width - panelW) / 2;
-
-		int innerX = panelX + PAD;
-		int innerW = panelW - PAD * 2;
+		compact = height < 310;
+		pad = width < 460 ? 6 : 14;
+		panelW = Math.min(520, width - 8);
+		panelX = (width - panelW) / 2;
+		int innerX = panelX + pad;
+		int innerW = panelW - pad * 2;
 		int listW = (innerW - GAP) / 2;
-		int listY = 50;
-		int listH = 210;
+		int footerY = height - 42;
+		listY = compact ? 32 : 54;
+		int labelSpace = compact ? 4 : 18;
+		listH = Math.min(210, footerY - listY - 94 - 2 * labelSpace);
+		volY = listY + listH + labelSpace;
+		btnY = volY + 20 + labelSpace;
 
 		keyboardList = new ScrollablePackList(
 			innerX, listY, listW, listH,
@@ -85,25 +87,23 @@ public class AcoustiKeyScreen extends Screen {
 		);
 		this.addRenderableWidget(mouseList);
 
-		int volY = listY + listH + 30;
-		int volW = listW - 80;
-		keyboardVolume = new VolumeSlider(innerX + 80, volY, volW, 18,
+		int volW = listW;
+		keyboardVolume = new VolumeSlider(innerX, volY, volW, 20,
 			"acoustickey.keyboard", config.keyboardVolume, val -> {
 				config.keyboardVolume = val;
 				config.save();
 			});
 		this.addRenderableWidget(keyboardVolume);
 
-		mouseVolume = new VolumeSlider(innerX + listW + GAP + 80, volY, volW, 18,
+		mouseVolume = new VolumeSlider(innerX + listW + GAP, volY, volW, 20,
 			"acoustickey.mouse", config.mouseVolume, val -> {
 				config.mouseVolume = val;
 				config.save();
 			});
 		this.addRenderableWidget(mouseVolume);
 
-		int btnY = volY + 32;
-		int btnW = (listW - 4) / 2;
-		int btnH = 22;
+		int btnW = listW;
+		int btnH = 20;
 
 		muteBtn = Button.builder(toggleLabel("mute", config.muted), btn -> {
 			SoundPackManager.getInstance().resetKeys();
@@ -117,37 +117,41 @@ public class AcoustiKeyScreen extends Screen {
 			config.keyUpEnabled = !config.keyUpEnabled;
 			config.save();
 			btn.setMessage(toggleLabel("up", config.keyUpEnabled));
-		}).pos(innerX + btnW + 4, btnY).size(btnW, btnH).build();
+		}).pos(innerX + listW + GAP, btnY).size(btnW, btnH).build();
 		this.addRenderableWidget(keyUpBtn);
 
 		mouseBtn = Button.builder(toggleLabel("mouse", config.mouseSoundsEnabled), btn -> {
 			config.mouseSoundsEnabled = !config.mouseSoundsEnabled;
 			config.save();
 			btn.setMessage(toggleLabel("mouse", config.mouseSoundsEnabled));
-		}).pos(innerX + listW + GAP, btnY).size(btnW, btnH).build();
+		}).pos(innerX, btnY + 24).size(btnW, btnH).build();
 		this.addRenderableWidget(mouseBtn);
 
 		randomBtn = Button.builder(toggleLabel("random", config.randomSoundsEnabled), btn -> {
 			config.randomSoundsEnabled = !config.randomSoundsEnabled;
 			config.save();
 			btn.setMessage(toggleLabel("random", config.randomSoundsEnabled));
-		}).pos(innerX + listW + GAP + btnW + 4, btnY).size(btnW, btnH).build();
+		}).pos(innerX + listW + GAP, btnY + 24).size(btnW, btnH).build();
 		this.addRenderableWidget(randomBtn);
 
-		this.addRenderableWidget(Button.builder(toggleLabel("vary", config.varyKeySounds), btn -> {
+		Button vary = Button.builder(toggleLabel("vary", config.varyKeySounds), btn -> {
 			config.varyKeySounds = !config.varyKeySounds;
 			config.save();
 			btn.setMessage(toggleLabel("vary", config.varyKeySounds));
-		}).pos(innerX, btnY + 24).size(listW, btnH).build());
+		}).pos(innerX, btnY + 48).size(listW, btnH).build();
+		vary.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tr("vary.help")));
+		this.addRenderableWidget(vary);
 
-		this.addRenderableWidget(Button.builder(toggleLabel("fallback", config.missingKeyFallback), btn -> {
+		Button fallback = Button.builder(toggleLabel("fallback", config.missingKeyFallback), btn -> {
 			config.missingKeyFallback = !config.missingKeyFallback;
 			config.save();
 			btn.setMessage(toggleLabel("fallback", config.missingKeyFallback));
-		}).pos(innerX + listW + GAP, btnY + 24).size(listW, btnH).build());
+		}).pos(innerX + listW + GAP, btnY + 48).size(listW, btnH).build();
+		fallback.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tr("fallback.help")));
+		this.addRenderableWidget(fallback);
 
-		int footerY = this.height - 50;
-		int footBtnW = 88;
+		randomBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tr("random.help")));
+		int footBtnW = (innerW - 12) / 3;
 		this.addRenderableWidget(Button.builder(tr("refresh"), btn -> {
 			SoundPackManager.getInstance().reloadPacks();
 			this.refreshLists();
@@ -155,10 +159,10 @@ public class AcoustiKeyScreen extends Screen {
 
 		this.addRenderableWidget(Button.builder(tr("folder"), btn -> {
 			openSoundpackFolder();
-		}).pos(innerX + footBtnW + 6, footerY).size(footBtnW + 30, 22).build());
+		}).pos(innerX + footBtnW + 6, footerY).size(footBtnW, 22).build());
 
 		this.addRenderableWidget(Button.builder(tr("done"), btn -> this.onClose())
-			.pos(panelX + panelW - PAD - footBtnW, footerY)
+			.pos(panelX + panelW - pad - footBtnW, footerY)
 			.size(footBtnW, 22)
 			.build());
 
@@ -177,29 +181,7 @@ public class AcoustiKeyScreen extends Screen {
 	}
 
 	private void refreshLists() {
-		this.removeWidget(keyboardList);
-		this.removeWidget(mouseList);
-		int innerX = panelX + PAD;
-		int innerW = panelW - PAD * 2;
-		int listW = (innerW - GAP) / 2;
-		int listY = 50;
-		int listH = 210;
-
-		keyboardList = new ScrollablePackList(
-			innerX, listY, listW, listH,
-			SoundPackManager.getInstance().getKeyboardPacks(),
-			SoundPackManager.getInstance().getCurrentKeyboardPack(),
-			pack -> SoundPackManager.getInstance().setCurrentKeyboardPack(pack)
-		);
-		this.addRenderableWidget(keyboardList);
-
-		mouseList = new ScrollablePackList(
-			innerX + listW + GAP, listY, listW, listH,
-			SoundPackManager.getInstance().getMousePacks(),
-			SoundPackManager.getInstance().getCurrentMousePack(),
-			pack -> SoundPackManager.getInstance().setCurrentMousePack(pack)
-		);
-		this.addRenderableWidget(mouseList);
+		rebuildWidgets();
 	}
 
 	private static String bindName(net.minecraft.client.KeyMapping key, String fallback) {
@@ -269,17 +251,12 @@ public class AcoustiKeyScreen extends Screen {
 	}
 
 	private void renderContent(GuiGraphicsExtractor ctx) {
-		int innerX = panelX + PAD;
-		int innerW = panelW - PAD * 2;
+		int innerX = panelX + pad;
+		int innerW = panelW - pad * 2;
 		int listW = (innerW - GAP) / 2;
-		int listY = 50;
-
-		ctx.centeredText(this.font,
-			tr("title"),
-			panelX + panelW / 2, 12, 0xFFFFFFFF);
-		ctx.centeredText(this.font,
-			tr("subtitle"),
-			panelX + panelW / 2, 26, TEXT_DIM);
+		ctx.centeredText(this.font, tr("title").copy().withStyle(net.minecraft.ChatFormatting.BOLD),
+				panelX + panelW / 2, compact ? 4 : 10, 0xFFFFFFFF);
+		if (!compact) ctx.centeredText(this.font, tr("subtitle"), panelX + panelW / 2, 24, TEXT_DIM);
 
 		ctx.text(this.font,
 			tr("keyboard_packs"),
@@ -288,30 +265,26 @@ public class AcoustiKeyScreen extends Screen {
 			tr("mouse_packs"),
 			innerX + listW + GAP, listY - 14, TEXT_LABEL);
 
-		int volY = listY + 210 + 30;
-		ctx.text(this.font,
-			tr("volume"),
-			innerX, volY - 14, TEXT_LABEL);
-
-		int btnY = volY + 32;
-		ctx.text(this.font,
-			tr("behavior"),
-			innerX, btnY - 14, TEXT_LABEL);
+		if (!compact) {
+			ctx.text(this.font, tr("volume"), innerX, volY - 13, TEXT_LABEL);
+			ctx.text(this.font, tr("behavior"), innerX, btnY - 13, TEXT_LABEL);
+		}
 
 		String kbName = SoundPackManager.getInstance().getCurrentKeyboardPack() != null
 			? SoundPackManager.getInstance().getCurrentKeyboardPack().getDisplayName() : tr("none").getString();
 		String mName = SoundPackManager.getInstance().getCurrentMousePack() != null
 			? SoundPackManager.getInstance().getCurrentMousePack().getDisplayName() : tr("none").getString();
 
-		ctx.fill(panelX + PAD, this.height - 18, panelX + panelW - PAD, this.height - 17, 0x33FFFFFF);
-		if (statusMessage != null && System.currentTimeMillis() < statusUntil) {
-			ctx.centeredText(this.font,
-				statusMessage,
-				panelX + panelW / 2, this.height - 28, 0xFFFFDD55);
+		ctx.fill(panelX + pad, this.height - 18, panelX + panelW - pad, this.height - 17, 0x33FFFFFF);
+		boolean status = statusMessage != null && System.currentTimeMillis() < statusUntil;
+		String gui = bindName(AcoustiKeyClient.getGuiKey(), "K");
+		String mute = bindName(AcoustiKeyClient.getMuteKey(), "M");
+		Component footer = status ? statusMessage : tr("footer", gui, mute, kbName, mName);
+		if (!status && font.width(footer) > innerW) footer = tr("shortcuts", gui, mute);
+		if (font.width(footer) > innerW) {
+			footer = Component.literal(font.plainSubstrByWidth(footer.getString(), innerW - font.width("...")) + "...");
 		}
-		ctx.centeredText(this.font,
-			tr("footer", bindName(AcoustiKeyClient.getGuiKey(), "K"), bindName(AcoustiKeyClient.getMuteKey(), "M"), kbName, mName),
-			panelX + panelW / 2, this.height - 14, TEXT_DIM);
+		ctx.centeredText(this.font, footer, panelX + panelW / 2, height - 13, status ? 0xFFFFDD55 : TEXT_DIM);
 	}
 
 	@Override
