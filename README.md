@@ -1,74 +1,38 @@
 # AcousticKey
 
-> Every keystroke, now with a *thock*.
+A client-side Fabric mod that plays mechanical keyboard and mouse sounds as you type and click in Minecraft. It runs directly inside the game, no separate desktop app running in the background, and no server install required.
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.3-2ea44f?style=flat-square)](https://minecraft.net)
-[![Fabric](https://img.shields.io/badge/Fabric-0.20.1-019CB5?style=flat-square)](https://fabricmc.net)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
-[![Modrinth](https://img.shields.io/badge/Modrinth-acoustickey-1bd96a?style=flat-square&logo=modrinth)](https://modrinth.com/mod/acoustickey)
-
-A **client-side** Fabric mod that plays mechanical keyboard and mouse sounds as you type and click. No server install, no background app — just drop it in `mods/` and your membrane keyboard starts sounding like a custom build.
+Supports **Minecraft 1.20 through 26.4.1** on Fabric.
 
 ---
 
-## Why AcousticKey?
+## Keybinds
 
-Most "keyboard sound" setups mean running a separate desktop app that fights Minecraft for your audio device. AcousticKey lives **inside the game** instead: it hooks key and mouse input directly and plays sounds through the game's own audio engine. That gives it three properties a background app can't match:
+You can rebind both keys in **Options → Controls → AcousticKey**:
 
-| | AcousticKey | External app |
-|---|---|---|
-| Setup | One jar in `mods/` | Install + configure + autostart |
-| Latency | Plays on the input event itself | OS-level hook, then audio routing |
-| Per-game control | Mute key, volumes, pack picker in-game | Alt-tab out to change anything |
+| Action | Default | Description |
+| :--- | :--- | :--- |
+| **Open Settings** | `K` | Opens the AcousticKey menu |
+| **Toggle Mute** | `M` | Mutes or unmutes all mod sounds |
 
----
+Your current keybinds also show up in the footer of the settings screen (for example, `J = GUI │ N = Mute`).
 
-## Controls
+## Settings & Features
 
-Both hotkeys are standard Minecraft keybinds — rebind them like anything else under `Options → Controls → AcousticKey`.
+- **Pack Lists:** Click any pack to switch to it immediately.
+- **Volume:** Separate sliders for keyboard and mouse volume.
+- **Mute:** Quick mute toggle.
+- **Key-Up:** Plays a separate release sound when you let go of a key (off by default).
+- **Mouse:** Turn mouse click sounds on or off independently.
+- **Random:** Picks a random key sound on each press so repeated keys don't sound identical.
+- **Refresh:** Reloads the soundpacks folders after you drop new packs in.
+- **Open Folder:** Opens your soundpacks directory in your file manager.
 
-| Action | Default | Notes |
-|---|---|---|
-| **Open settings** | `K` | Works from title, world, or inventory |
-| **Toggle mute** | `M` | Instant, no menu needed |
-
-The settings screen footer always shows your **current** binds (e.g. `J = GUI │ N = Mute`), so it never lies after a rebind.
-
----
-
-## Settings screen
-
-Press `K` (or your bind) anywhere:
-
-```
-┌─────────────────────────────────────────────────┐
-│  AcousticKey — Sound on every keystroke          │
-│  [ KEYBOARD PACKS ]      [ MOUSE PACKS ]        │
-│  ┌─────────────┐        ┌─────────────┐         │
-│  │ • blue-pbt  │        │ • default-  │         │
-│  │ • brown-pbt │        │   mouse     │         │
-│  │ • oreo      │        │ • creamy    │         │
-│  └─────────────┘        └─────────────┘         │
-│  Volume  [━━━━━━●━━] 80%                         │
-│  [Mute: OFF] [Key-Up: OFF] [Mouse: ON] [Random: OFF] │
-│  [Refresh]  [Open Folder]            [Done]     │
-└─────────────────────────────────────────────────┘
-```
-
-- **Pack lists** — click to switch, applies on the next keypress. Scrollable.
-- **Volume** — separate sliders for keyboard and mouse, 0–100.
-- **Mute** — hard mute without touching your volumes.
-- **Key-Up** — extra sound on key release. Off by default; it gets chatty.
-- **Mouse** — kill click sounds without affecting keys.
-- **Random** — slight pitch variation so repeated keys don't sound robotic.
-- **Refresh** — rescan the soundpacks folder after adding a pack.
-- **Open Folder** — opens the soundpacks folder in your file manager.
-
-Everything saves to `.minecraft/config/acoustickey.json` automatically:
+Settings are saved to `.minecraft/config/acoustickey.json`:
 
 ```json
 {
-  "keyboardPackId": "cherrymx-blue-pbt",
+  "keyboardPackId": "default-keyboard",
   "mousePackId": "default-mouse",
   "keyboardVolume": 80,
   "mouseVolume": 80,
@@ -83,105 +47,78 @@ Everything saves to `.minecraft/config/acoustickey.json` automatically:
 
 ## Soundpacks
 
-### Included
+### Included Packs
 
-This mod ships with 4 packs from [Mechvibes](https://mechvibes.com/sound-packs/):
+AcousticKey comes with two CC0 (public domain) packs from the [Mechvibes sound pack library](https://mechvibes.com):
 
-- [Cherry MX Blue](https://mechvibes.com/sound-packs/sound-pack-1200000000004/) — clicky (`cherrymx-blue-pbt`)
-- [Cherry MX Brown](https://mechvibes.com/sound-packs/sound-pack-1200000000010/) — tactile (`cherrymx-brown-pbt`)
-- [Cherry MX Red](https://mechvibes.com/sound-packs/sound-pack-1200000000006/) — linear (`cherrymx-red-pbt`)
-- [EG Oreo](https://mechvibes.com/sound-packs/sound-pack-1200000000008/) — creamy (`eg-oreo`)
+- `default-keyboard` — **Aula F65 with Greywood v3 switches**, by boran
+- `default-mouse` — **Logitech G Pro**, by Nqdv
 
-Plus `default-keyboard` / `default-mouse` built-in configs. If no pack is selected or a pack's files are missing, nothing plays — never an error sound.
+> **Note for existing users:** The older bundled Mechvibes recordings (Cherry MX Blue/Brown/Red, EG Oreo) were removed because their licenses don't allow redistribution. You can still download any pack from [mechvibes.com](https://mechvibes.com) and add it yourself—both V1 and V2 formats are supported.
 
-### Add your own
+### Adding Custom Packs
 
-1. Press `K` → **Open Folder** (or open `.minecraft/config/acoustickey/soundpacks/`)
-2. Drop in a folder with a MechVibes++-style `config.json` plus its audio files
-3. Hit **Refresh** — it appears in the list
+Every Mechvibes format pack are compatible, including classic **V1** packs (`defines` + `sound`), newer **V2** packs (`definitions` + `timing`), and mouse packs (`MouseLeft`, `MouseRight`, etc.).
 
-Want more? Browse and download packs at **https://mechvibes.com/sound-packs/**
+1. Press `K` in-game and click **Open Folder** (or go to `.minecraft/config/acoustickey/soundpacks/`).
+2. Drop in a pack folder containing its `config.json` and audio files.
+3. Click **Refresh** in the settings screen.
 
-> **Format matters:** only `ogg` and `wav` play. `m4a`/`mp3` files are skipped silently. Convert with Audacity (`Export → Ogg`) or ffmpeg:
-> ```
-> ffmpeg -i sound.m4a -c:a libvorbis sound.ogg
-> ```
-> then rename the extension in the pack's `config.json` to match.
+You can also **drag and drop** a pack folder or `.zip` directly onto the Minecraft window while the AcousticKey menu is open.
+You can browse and download more packs at **[mechvibes.com](https://mechvibes.com)**.
 
-<details>
-<summary><b>Where packs live</b></summary>
+> **Supported audio formats:** `ogg`, `wav`, `aiff`, `au`, `mp3`, and `flac`. Other formats (like `m4a`) are ignored.
 
-Two folders — keyboard packs and mouse packs are kept separate:
+### Folder Layout
 
-```
+Keyboard and mouse packs live in separate subfolders:
+
+```text
 .minecraft/
 └─ config/
    ├─ acoustickey.json
    └─ acoustickey/
-      ├─ soundpacks/      <- keyboard packs
-      │  ├─ cherrymx-blue-pbt/
-      │  ├─ eg-oreo/
+      ├─ soundpacks/      <-- Keyboard packs
+      │  ├─ default-keyboard/
       │  └─ my-pack/
-      └─ mousepacks/       <- mouse packs
-         ├─ logi-g502/
+      └─ mousepacks/      <-- Mouse packs
+         ├─ default-mouse/
          └─ my-mouse/
 ```
-
-</details>
 
 ---
 
 ## Installation
 
-**Requires:** `Fabric Loader ≥ 0.15.11` · `Fabric API` · `Java 17`
-
-1. Install [Fabric Loader](https://fabricmc.net/use/) for your version.
-2. Put `fabric-api-*.jar` in `mods/` (skip if present).
-3. Put the right `acoustickey-*.jar` in `mods/`:
-
-| File | Minecraft |
-|---|---|
-| `acoustickey-*-mc1.20.3.jar` | 1.20.3 |
-| `acoustickey-*-mc1.21-1.21.8.jar` | 1.21 – 1.21.8 |
-| `acoustickey-*-mc1.21.9-1.21.11.jar` | 1.21.9 – 1.21.11 |
-| `acoustickey-*-mc26.1.jar` | 26.1 – 26.1.2 |
-| `acoustickey-*-mc26.2.jar` | 26.2 |
-
-4. Launch → `Options → Controls → AcousticKey` → set your keys → press `K`.
-
-Singleplayer and servers both fine — the server never needs the mod.
+1. Install [Fabric Loader](https://fabricmc.net) for your Minecraft version (requires **Java 17** for 1.20.x, **Java 21** for 1.21.x, or **Java 25** for 26.x).
+2. Put **Fabric API** into your `.minecraft/mods/` folder.
+3. Put the matching **AcousticKey** jar into `.minecraft/mods/` and launch the game.
 
 ---
 
 ## FAQ
 
-<details>
-<summary><b>Can I change K / M?</b></summary>
+**Can I change the menu or mute keys?**  
+Yes, go to **Esc → Options → Controls → AcousticKey** and rebind them to whatever you want.
 
-Yes — `Esc → Options → Controls → AcousticKey`, click the entry, press the new key. The settings footer updates immediately, no restart.
+**Why isn't any sound playing?**  
+- Press `M` to make sure you didn't accidentally mute the mod.
+- Check both volume sliders in the `K` menu.
+- Make sure the pack's audio files are in a supported format (`ogg`, `wav`, `aiff`, `au`, `mp3`, `flac`).
+- Try switching back to `default-keyboard` to check if the issue is just with a custom pack.
 
-</details>
+**Keyboard sounds work, why are mouse clicks silent?**  
+Make sure **Mouse: ON** is toggled in the settings screen and that your active mouse pack has valid audio files. Switching to `default-mouse` is an easy way to test.
 
-<details>
-<summary><b>No sound at all?</b></summary>
-
-Check `M` (mute) and both volume sliders first. Then check the pack: open its folder and confirm the audio files are `ogg`/`wav` — `m4a`/`mp3` are skipped. Try a bundled pack (`cherrymx-blue-pbt`) to isolate it.
-
-</details>
-
-<details>
-<summary><b>Mouse clicks silent but keys work?</b></summary>
-
-Two causes: `Mouse: OFF` in the panel, or the selected mouse pack's files are missing/unsupported. Enable `Mouse: ON`, or switch to `default-mouse`.
-
-</details>
+**Why doesn't a specific key make a sound?**  
+Not every sound pack maps every single key. Test with `default-keyboard`—if it's silent there too, that key isn't mapped in the pack.
 
 ---
 
 ## Credits
 
-- [MechVibes](https://github.com/hainguyents13/mechvibes/) — original sound pack project
-- [MechVibes++](https://github.com/PyroCalzone/MechVibesPlusPlus) — extended pack format and editor
-- OpenAL + custom OGG decoder for playback
-
-License: **MIT** — see [LICENSE](LICENSE).
+- [MechVibes](https://github.com/hainguyents13/mechvibes/) - original soundpack framework
+- [MechVibes++](https://github.com/PyroCalzone/MechVibesPlusPlus) - extended soundpack specification & editor
+- Bundled CC0 sounds by **boran** (Aula F65) and **Nqdv** (Logitech G Pro) via the Mechvibes library
+- Audio decoding: JOrbis (OGG), MP3SPI/JLayer/Tritonus (MP3), jFLAC (FLAC)
+- Playback powered by OpenAL
